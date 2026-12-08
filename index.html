@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5FKzAHwRicEuHgkzH72wbOzoNvdAz2D/9sp4fsViU2U='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#103b77"><title>Калькулятор оплаты рейса 1.1</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eaf0f3;color:#122739;font:1rem system-ui,sans-serif}main{max-width:34rem;margin:auto;padding:1.5rem 1rem 2rem}h1{font-size:clamp(1.7rem,6vw,2.4rem);line-height:1.1;margin:.25rem 0 1.25rem}form{background:white;border-radius:1.25rem;padding:1rem;display:grid;gap:1rem;box-shadow:0 6px 24px #12273913}.row{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}.row label{min-width:0}label{display:grid;gap:.35rem;font-weight:650}input,select,button{font:inherit;width:100%;min-height:3rem;border-radius:.65rem}input,select{border:1px solid #8b9ca8;padding:.55rem .65rem;background:#fff;color:inherit}select{appearance:none;padding-right:1.6rem;background:linear-gradient(45deg,transparent 50%,#425765 50%) right .82rem center/5px 5px no-repeat,linear-gradient(135deg,#425765 50%,transparent 50%) right .52rem center/5px 5px no-repeat}button{border:0;background:#087657;color:white;font-weight:750;cursor:pointer}section{margin-top:1rem;background:#122739;color:white;border-radius:1.25rem;padding:1rem 1.15rem}output{display:block;font-size:clamp(1.8rem,8vw,2.6rem);font-weight:750;overflow-wrap:anywhere}dl{margin:.75rem 0 0}dl div{display:flex;justify-content:space-between;gap:.75rem;padding:.4rem 0;border-top:1px solid #ffffff36}dd{margin:0;text-align:right}small{font-size:.875rem;color:#425765;font-weight:400}[hidden]{display:none}
+
+.calendar{background:white;color:#122739}.calendar h2{margin:0 0 .75rem}.nav{display:grid;grid-template-columns:3rem 1fr 3rem;align-items:center;text-align:center;gap:.5rem}.nav button{background:#eaf0f3;color:#122739}.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin-top:.7rem}.weekday{text-align:center;font-size:.8rem;color:#425765}.day{min-height:3.75rem;text-align:left;background:#f0f4f6;color:#122739;padding:.25rem;font-weight:650;font-size:.85rem}.day[aria-pressed=true]{outline:2px solid #087657;outline-offset:-2px}.day.low{background:#fbe2e4}.day.high{background:#dcf4e6}.day.week-empty{background:#e8e4f2}.day.week-even{background:#f8efd9}.day span{display:block;font-size:.72rem;overflow-wrap:anywhere;font-weight:500}.daylist{padding-left:1.4rem}.daylist li{margin:.5rem 0}.daylist button{width:auto;min-height:2.75rem;background:#f0f4f6;color:#122739;margin-left:.4rem;padding:0 .5rem}.secondary{background:#e4f2ec;color:#084937}#save-status:empty{display:none}#trip-date{min-width:0}
+.periods{color:#122739;margin:.85rem 0}.periods div{border-top:1px solid #d5e0e6}.periods dd{font-weight:750}.backup{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-top:1rem}#backup-status{margin:.75rem 0 0}#backup-status:empty{display:none}:root{color-scheme:light;--ink:#122f54;--blue:#1252a1;--navy:#103b77;--milk:#fffefa;--ice:#eaf3fc;--line:#c3d3e2}
+body{background:linear-gradient(180deg,#e2eefb 0,#f1f6fc 27rem,#f7f9fb 100%);color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:36rem;padding-top:1rem}
+.masthead{position:relative;overflow:hidden;isolation:isolate;border-radius:1.35rem;margin-bottom:.85rem;padding:1.25rem 1.15rem 1.4rem;background:var(--navy);color:var(--milk)}
+.masthead::before,.masthead::after{position:absolute;z-index:-1;content:"";border-radius:50%;pointer-events:none}
+.masthead::before{width:24rem;height:9rem;right:-12rem;bottom:-5.5rem;background:#d6eafa;transform:rotate(-26deg)}
+.masthead::after{width:23rem;height:8rem;right:-11rem;bottom:-5.6rem;background:var(--milk);transform:rotate(-26deg)}
+.plant{margin:0 0 .65rem;color:#d9ebff;font-size:.875rem;font-weight:650}
+h1{font-size:clamp(1.95rem,7vw,2.7rem);line-height:1.03;letter-spacing:-.035em;margin:0}
+form,.calendar{background:var(--milk);border:1px solid #d5e0ed;box-shadow:0 4px 16px #163f7010}
+form{padding:1rem 1.05rem}
+input,select{border-color:var(--line);background-color:#fff}
+input:focus,select:focus,button:focus-visible{outline:2px solid #2769bc;outline-offset:2px}
+button{background:var(--blue)}
+form>button{margin-top:.1rem}
+section[aria-label="Результат расчёта"]{background:#e2effd;color:var(--navy);border:1px solid #c0d8f2}
+section[aria-label="Результат расчёта"] dl div{border-top-color:#bdcfe4}
+section[aria-label="Результат расчёта"] output{letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.calendar{color:var(--ink)}
+.calendar h2{font-size:1.2rem;letter-spacing:-.02em}
+.nav button,.daylist button{background:var(--ice);color:var(--navy)}
+.day{color:var(--ink);background:#eff4fa}
+.day[aria-pressed=true]{outline-color:var(--blue)}
+.periods{background:#eef5fd;border-radius:.75rem;padding:.2rem .65rem;color:var(--navy);font-variant-numeric:tabular-nums}
+.periods div:first-child{border-top:0}
+.secondary{background:#deebfb;color:#123e76}
+#save-trip{background:var(--blue);color:white;margin-top:.7rem}
+small{color:#405672}
+@media(min-width:31rem){main{padding-top:1.6rem}.masthead{padding:1.4rem 1.5rem 1.6rem}form,.calendar{padding:1.25rem}}
+.grid{container-type:inline-size}
+.day{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:.22rem;padding:.2rem .15rem;font-variant-numeric:tabular-nums}
+.day .day-amount{width:100%;font-size:.64rem;font-size:clamp(.53rem,2.55cqi,.76rem);line-height:1.15;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
+</style></head><body><main>
+<header class="masthead"><p class="plant">Пискарёвский молочный завод</p><h1>Калькулятор<br>оплаты рейса</h1></header>
+<form id="trip"><div class="row"><label>Район<select id="district"><option value="5">Московский</option><option value="4f">Фрунзенский</option><option value="1">Сборный</option><option value="pushkin">Пушкин</option></select></label><label>Маршрут<select id="route"></select></label></div>
+<label>Ставка, ₽ за тонну<input id="rate" inputmode="decimal" required maxlength="20" placeholder="Введите ставку"></label>
+<div class="row"><label>Вес груза, кг<input id="weight-kg" inputmode="decimal" required maxlength="20" placeholder="2703,017" aria-describedby="weight-hint"></label><label>Количество точек<input id="stops" inputmode="numeric" required maxlength="12" placeholder="Например, 8"></label></div>
+<label>Дата рейса<input id="trip-date" type="date" required></label><small id="weight-hint">Укажите вес в килограммах. После точки или запятой можно ввести до 3 цифр.</small><small>Оплата за точку — 115 ₽</small><button>Рассчитать</button></form>
+<section aria-label="Результат расчёта"><div>На руки за рейс</div><output id="total" aria-live="polite">—</output><dl id="details" hidden><div><dt>За тоннаж</dt><dd id="cargo"></dd></div><div><dt>За точки</dt><dd id="points"></dd></div><div><dt>Начислено</dt><dd id="gross"></dd></div><div><dt>Налог 13%</dt><dd id="tax"></dd></div></dl><button id="save-trip" class="secondary" type="button" hidden>Сохранить рейс</button><p id="save-status" role="status"></p></section>
+<section class="calendar" aria-label="Календарь рейсов"><h2>Календарь рейсов</h2><div class="nav"><button type="button" id="prev" aria-label="Предыдущий месяц">‹</button><strong id="month-label" aria-live="polite"></strong><button type="button" id="next" aria-label="Следующий месяц">›</button></div><dl class="periods" aria-label="Итого на руки по периодам"><div><dt>1–15</dt><dd id="first-period"></dd></div><div><dt id="second-period-label">16–31</dt><dd id="second-period"></dd></div></dl><div id="grid" class="grid"></div><p id="day-title"></p><ul id="day-list" class="daylist"></ul><small>В воскресенье подсвечивается вся неделя. Чем выше сумма, тем ближе цвет к зелёному. Сиреневый — без рейсов, кремовый — одинаковые суммы. История хранится в этом браузере.</small><div class="backup"><button class="secondary" type="button" id="export-history">Экспорт</button><button class="secondary" type="button" id="import-history">Импорт</button></div><input hidden type="file" id="history-file" accept=".json,application/json"><p id="backup-status" role="status"></p></section>
+</main><script>
+const byId = id => document.getElementById(id);
+const form = byId('trip');
+const district = byId('district');
+const route = byId('route');
+const fields = ['rate','weight-kg','stops'].map(byId);
+const currency = new Intl.NumberFormat('ru-RU', {style:'currency', currency:'RUB', minimumFractionDigits:0});
+const driverRoutes = new Map([
+  ['5',['Канцыбер','Веселов','Карцев','Краснов','Бирюлин']],
+  ['pushkin',['Джафаров']],
+  ['1',['Гусаков']]
+]);
+function updateRoutes() {
+  const count = district.value === '1' ? 1 : 4;
+  const labels = driverRoutes.get(district.value) ?? Array.from({length:count}, (_, index) => 'Маршрут ' + (index + 1));
+  route.replaceChildren(...labels.map(label => new Option(label)));
+}
+function parse(field) {
+  if (field.id === 'weight-kg') {
+    const weight = field.value.trim().replace(',','.');
+    return /^(?:\d+(?:\.\d{1,3})?|\.\d{1,3})$/.test(weight) ? weight : null;
+  }
+  const raw = field.value.trim().replace(/[\s\u00a0\u202f]/g, '').replace(',', '.');
+  const pattern = field.id === 'stops' ? /^\d+$/ : /^\d+(?:\.\d{1,2})?$/;
+  return pattern.test(raw) ? raw : null;
+}
+function asFraction(value) {
+  const [whole, fraction = ''] = value.split('.');
+  return [BigInt(whole + fraction), 10n ** BigInt(fraction.length)];
+}
+function money(kopecks) {
+  const rubles = kopecks / 100n;
+  const remainder = kopecks % 100n;
+  return remainder ? currency.format(rubles).replace(/(\s₽)$/, ',' + remainder.toString().padStart(2,'0') + '$1') : currency.format(rubles);
+}
+district.addEventListener('change', updateRoutes);
+form.addEventListener('input', event => {
+  event.target.setCustomValidity('');
+  clearPending();
+  byId('total').textContent = '—';
+  byId('details').hidden = true;
+});
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  const values = fields.map(parse);
+  const invalid = values.indexOf(null);
+  if (invalid >= 0) {
+    fields[invalid].setCustomValidity(['Введите ставку с точностью до копеек.','Введите вес в килограммах без пробелов и знака минус. После точки или запятой — до 3 цифр.','Введите целое число от нуля.'][invalid]);
+    fields[invalid].reportValidity();
+    return;
+  }
+  const [rate, rateScale] = asFraction(values[0]);
+  const [kilograms, weightScale] = asFraction(values[1]);
+  const divisor = rateScale * weightScale * 1000n;
+  const cargo = (rate * kilograms * 100n + divisor / 2n) / divisor;
+  const points = BigInt(values[2]) * 11500n;
+  byId('cargo').textContent = money(cargo);
+  byId('points').textContent = money(points);
+  const gross = cargo + points;
+  const tax = (gross * 13n + 50n) / 100n;
+  byId('gross').textContent = money(gross);
+  byId('tax').textContent = money(tax);
+  byId('total').textContent = money(gross - tax);
+  byId('details').hidden = false;
+  const hasNamedRoutes = driverRoutes.has(district.value);
+  pending = {
+    date: dateInput.value,
+    net: String(gross - tax),
+    district: district.selectedOptions[0].text,
+    route: hasNamedRoutes ? '' : route.value,
+    driver: hasNamedRoutes ? route.value : ''
+  };
+  byId('save-trip').hidden = false;
+  byId('save-status').textContent = '';
+});
+
+updateRoutes();
+const dateInput = byId('trip-date');
+const storageKey = 'oplata-reysa.history.v1';
+const monthFormat = new Intl.DateTimeFormat('ru-RU', {month:'long',year:'numeric'});
+const dateFormat = new Intl.DateTimeFormat('ru-RU', {day:'numeric',month:'long',year:'numeric'});
+function dateKey(date) {
+  return [date.getFullYear(),date.getMonth()+1,date.getDate()].map((n,i)=>String(n).padStart(i ? 2 : 4,'0')).join('-');
+}
+function dateFromKey(key) {
+  const [year,month,day] = key.split('-').map(Number);
+  return new Date(year, month - 1, day, 12);
+}
+function getHistory() {
+  const entries = JSON.parse(localStorage.getItem(storageKey) ?? '[]');
+  if (!Array.isArray(entries)) throw new Error('Invalid history');
+  return entries.filter(item => item && /^\d{4}-\d{2}-\d{2}$/.test(item.date) && /^\d+$/.test(item.net));
+}
+function writeHistory(entries) {
+  localStorage.setItem(storageKey, JSON.stringify(entries));
+}
+function clearPending() {
+  pending = null;
+  byId('save-trip').hidden = true;
+  byId('save-status').textContent = '';
+}
+function element(tag, value, className) {
+  const node = document.createElement(tag);
+  node.textContent = value;
+  node.className = className ?? '';
+  return node;
+}
+function sum(entries) {
+  return entries.reduce((total, entry) => total + BigInt(entry.net), 0n);
+}
+function weekColors(date, totals) {
+  const monday = new Date(date);
+  monday.setDate(date.getDate() - (date.getDay()+6)%7);
+  const sunday = new Date(monday);
+  sunday.setDate(monday.getDate()+6);
+  if (dateKey(sunday) > dateKey(new Date())) return '';
+  const amounts = Array.from({length:7}, (_, index) => {
+    const day = new Date(monday);
+    day.setDate(monday.getDate()+index);
+    return totals.get(dateKey(day));
+  }).filter(amount => amount !== undefined).sort((a,b) => a < b ? -1 : a > b ? 1 : 0);
+  const amount = totals.get(dateKey(date));
+  if (amount === undefined) return 'week-empty';
+  const low = amounts[0];
+  const high = amounts.at(-1);
+  if (low === high) return 'week-even';
+  if (amount === low) return 'low';
+  if (amount === high) return 'high';
+  const hue = 12 + Math.round(132 * Number((amount - low) * 1000n / (high - low)) / 1000);
+  return hue;
+}
+let pending = null;
+let entries = [];
+try { entries = getHistory(); }
+catch { byId('save-status').textContent = 'Хранилище браузера недоступно.'; }
+dateInput.value = dateKey(new Date());
+let month = dateFromKey(dateInput.value);
+month.setDate(1);
+function calendarAmount(kopecks) {
+  const full = money(kopecks).replace(/\s₽$/,'').replace(/\u00a0/g,'\u202f');
+  if (full.length <= 8) return full;
+  const rubles = kopecks / 100n;
+  return new Intl.NumberFormat('ru-RU', {
+    notation:'compact', maximumFractionDigits:1
+  }).format(rubles);
+}
+function renderCalendar() {
+  const totals = new Map();
+  entries.forEach(entry => totals.set(entry.date, (totals.get(entry.date) ?? 0n) + BigInt(entry.net)));
+  const label = monthFormat.format(month);
+  byId('month-label').textContent = label[0].toUpperCase()+label.slice(1);
+  const grid = byId('grid');
+  grid.replaceChildren(...['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(day => element('span',day,'weekday')));
+  for (let index=0; index<(month.getDay()+6)%7; index++) grid.append(element('span',''));
+  const last = new Date(month.getFullYear(),month.getMonth()+1,0).getDate();
+  const firstDay = dateKey(month);
+  const midMonth = dateKey(new Date(month.getFullYear(),month.getMonth(),16));
+  const nextMonth = dateKey(new Date(month.getFullYear(),month.getMonth()+1,1));
+  byId('first-period').textContent = money(sum(entries.filter(entry => entry.date >= firstDay && entry.date < midMonth)));
+  byId('second-period').textContent = money(sum(entries.filter(entry => entry.date >= midMonth && entry.date < nextMonth)));
+  byId('second-period-label').textContent = '16–' + last;
+  for (let day=1; day<=last; day++) {
+    const date = new Date(month.getFullYear(),month.getMonth(),day,12);
+    const key = dateKey(date);
+    const amount = totals.get(key);
+    const color = weekColors(date,totals);
+    const cell = element('button',String(day),'day '+(typeof color === 'string' ? color : ''));
+    if (typeof color === 'number') cell.style.backgroundColor = 'hsl(' + color + ' 55% 91%)';
+    cell.type = 'button';
+    cell.setAttribute('aria-pressed',String(key === dateInput.value));
+    if (amount !== undefined) {
+      const display = money(amount);
+      const amountLabel = element('span',calendarAmount(amount),'day-amount');
+      amountLabel.title = display;
+      cell.append(amountLabel);
+      const highlight = {low:'минимум недели',high:'максимум недели'}[color];
+      cell.setAttribute('aria-label',[dateFormat.format(date),display,highlight].filter(Boolean).join(', '));
+    }
+    cell.addEventListener('click',() => {
+      if (dateInput.value === key) return;
+      dateInput.value = key;
+      dateInput.dispatchEvent(new Event('input',{bubbles:true}));
+      renderCalendar();
+    });
+    grid.append(cell);
+  }
+  const dayEntries = entries.filter(entry => entry.date === dateInput.value);
+  const selected = dateInput.value ? dateFormat.format(dateFromKey(dateInput.value)) : 'Выберите дату';
+  byId('day-title').textContent = dayEntries.length ? selected + ' · ' + money(sum(dayEntries)) : selected;
+  byId('day-list').replaceChildren(...dayEntries.map(entry => {
+    const item = element('li',[entry.driver,entry.district,entry.route,money(BigInt(entry.net))].filter(Boolean).join(' · '));
+    const remove = element('button','Удалить');
+    remove.type = 'button';
+    remove.addEventListener('click',() => {
+      if (!confirm('Удалить этот рейс из истории?')) return;
+      try {
+        const updated = getHistory().filter(item => item.id !== entry.id);
+        writeHistory(updated);
+        entries = updated;
+        renderCalendar();
+        byId('save-status').textContent = 'Рейс удалён.';
+      } catch { byId('save-status').textContent = 'Не удалось удалить рейс.'; }
+    });
+    item.append(remove);
+    return item;
+  }));
+}
+dateInput.addEventListener('change',() => {
+  if (dateInput.value) {
+    month = dateFromKey(dateInput.value);
+    month.setDate(1);
+  }
+  renderCalendar();
+});
+for (const [id,delta] of [['prev',-1],['next',1]]) {
+  byId(id).addEventListener('click',() => {
+    month.setMonth(month.getMonth()+delta);
+    renderCalendar();
+  });
+}
+byId('save-trip').addEventListener('click',() => {
+  if (!pending) return;
+  try {
+    const entry = {...pending,id:Date.now().toString(36)+Math.random().toString(36).slice(2)};
+    const updated = [...getHistory(),entry];
+    writeHistory(updated);
+    entries = updated;
+    month = dateFromKey(entry.date);
+    month.setDate(1);
+    clearPending();
+    byId('save-status').textContent = 'Рейс сохранён в календаре.';
+    renderCalendar();
+  } catch { byId('save-status').textContent = 'Не удалось сохранить рейс. Проверьте настройки хранения в браузере.'; }
+});
+window.addEventListener('storage',event => {
+  if (event.key === storageKey || event.key === null) {
+    entries = getHistory();
+    renderCalendar();
+  }
+});
+const backupStatus = byId('backup-status');
+const historyFile = byId('history-file');
+function validBackupEntry(entry) {
+  return entry && typeof entry.id === 'string' && entry.id.length > 0 &&
+    typeof entry.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(entry.date) &&
+    dateKey(dateFromKey(entry.date)) === entry.date &&
+    typeof entry.net === 'string' && /^\d{1,50}$/.test(entry.net) &&
+    typeof entry.district === 'string' && typeof entry.route === 'string';
+}
+function readLegacyBackup(backup) {
+  if (!backup || typeof backup !== 'object' || Array.isArray(backup)) throw new Error('Invalid backup');
+  const drivers = Object.entries(backup);
+  if (!drivers.length || !drivers.every(([name,days]) => name.trim() && days &&
+      typeof days === 'object' && !Array.isArray(days))) throw new Error('Invalid backup');
+  if (drivers.length > 1) throw new Error('Multiple driver profiles');
+  const [driver,days] = drivers[0];
+  const converted = Object.entries(days).map(([date,day]) => {
+    if (!day || typeof day.net !== 'number' || typeof day.district !== 'string' ||
+        typeof day.gross !== 'number' || typeof day.tax !== 'number' ||
+        !Number.isSafeInteger(Math.round(day.net * 100)) || day.net < 0) throw new Error('Invalid legacy entry');
+    return {
+      id: 'legacy:' + JSON.stringify([driver,date]),
+      date,
+      net: String(Math.round(day.net * 100)),
+      district: day.district,
+      route: 'Из старого калькулятора'
+    };
+  });
+  if (!converted.length || !converted.every(validBackupEntry)) throw new Error('Invalid legacy entry');
+  return converted;
+}
+function readBackup(text) {
+  const backup = JSON.parse(text.replace(/^\uFEFF/,''));
+  if (backup?.format === undefined) return readLegacyBackup(backup);
+  if (backup.format !== storageKey || !Array.isArray(backup.entries) ||
+      !backup.entries.every(validBackupEntry)) throw new Error('Invalid backup');
+  return backup.entries;
+}
+function mergeHistory(current, imported) {
+  const known = new Set(current.map(entry => entry.id));
+  const merged = [...current];
+  for (const entry of imported) {
+    if (known.has(entry.id)) continue;
+    known.add(entry.id);
+    const {id,date,net,district,route,driver} = entry;
+    merged.push({id,date,net,district,route,driver: typeof driver === 'string' ? driver : ''});
+  }
+  return merged;
+}
+function serializeBackup(entries) {
+  return JSON.stringify({format:storageKey,entries},null,2).replace(/[\u007f-\uffff]/g,
+    character => String.fromCharCode(92) + 'u' + character.charCodeAt(0).toString(16).padStart(4,'0'));
+}
+function isAppleMobile() {
+  return /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+function downloadBackup(contents, name) {
+  const blob = new Blob([contents],{type:'application/octet-stream'});
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = name;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url),60000);
+}
+byId('export-history').addEventListener('click',async () => {
+  backupStatus.textContent = '';
+  try {
+    const contents = serializeBackup(getHistory());
+    const name = 'reysy-' + dateKey(new Date()) + '.json';
+    if (isAppleMobile() && typeof navigator.share === 'function' && typeof File === 'function') {
+      const file = new File([contents],name,{type:'application/json'});
+      const data = {files:[file]};
+      if (navigator.canShare?.(data)) {
+        backupStatus.textContent = 'Для резервной копии выберите «Сохранить в Файлы».';
+        try {
+          await navigator.share(data);
+          backupStatus.textContent = '';
+          return;
+        } catch (error) {
+          if (error.name === 'AbortError') {
+            backupStatus.textContent = '';
+            return;
+          }
+        }
+      }
+    }
+    downloadBackup(contents,name);
+    backupStatus.textContent = isAppleMobile()
+      ? 'Если файл открылся, нажмите «Поделиться» и выберите «Сохранить в Файлы».'
+      : 'Файл истории подготовлен.';
+  } catch { backupStatus.textContent = 'Не удалось экспортировать историю.'; }
+});
+byId('import-history').addEventListener('click',() => {
+  historyFile.value = '';
+  historyFile.click();
+});
+historyFile.addEventListener('change',async () => {
+  const file = historyFile.files[0];
+  if (!file) return;
+  if (file.size > 16 * 1024 * 1024) {
+    backupStatus.textContent = 'Файл превышает 16 МБ. Выберите резервную копию меньшего размера.';
+    return;
+  }
+  let imported;
+  try { imported = readBackup(await file.text()); }
+  catch (error) {
+    backupStatus.textContent = error.message === 'Multiple driver profiles' ? 'В старой копии несколько водителей. Для этого календаря нужен файл с записями одного водителя.' : 'Формат файла не распознан. Выберите резервную копию JSON из нашего или старого калькулятора.';
+    return;
+  }
+  try {
+    const current = getHistory();
+    const merged = mergeHistory(current,imported);
+    const added = merged.length - current.length;
+    if (added) writeHistory(merged);
+    entries = merged;
+    renderCalendar();
+    backupStatus.textContent = added ? 'Добавлено рейсов: ' + added + '.' : 'В файле нет новых рейсов.';
+  } catch { backupStatus.textContent = 'Не удалось сохранить импортированные рейсы.'; }
+});
+renderCalendar();
+</script></body></html>
