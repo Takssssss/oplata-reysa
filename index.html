@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5FKzAHwRicEuHgkzH72wbOzoNvdAz2D/9sp4fsViU2U='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#103b77"><title>Калькулятор оплаты рейса 1.1</title>
+<html lang="ru"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ydEeyLLdifsY4dyVwfgMlM3jVIofB0cvPkdOwTkG578='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#103b77"><title>Калькулятор оплаты рейса 1.2</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#eaf0f3;color:#122739;font:1rem system-ui,sans-serif}main{max-width:34rem;margin:auto;padding:1.5rem 1rem 2rem}h1{font-size:clamp(1.7rem,6vw,2.4rem);line-height:1.1;margin:.25rem 0 1.25rem}form{background:white;border-radius:1.25rem;padding:1rem;display:grid;gap:1rem;box-shadow:0 6px 24px #12273913}.row{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}.row label{min-width:0}label{display:grid;gap:.35rem;font-weight:650}input,select,button{font:inherit;width:100%;min-height:3rem;border-radius:.65rem}input,select{border:1px solid #8b9ca8;padding:.55rem .65rem;background:#fff;color:inherit}select{appearance:none;padding-right:1.6rem;background:linear-gradient(45deg,transparent 50%,#425765 50%) right .82rem center/5px 5px no-repeat,linear-gradient(135deg,#425765 50%,transparent 50%) right .52rem center/5px 5px no-repeat}button{border:0;background:#087657;color:white;font-weight:750;cursor:pointer}section{margin-top:1rem;background:#122739;color:white;border-radius:1.25rem;padding:1rem 1.15rem}output{display:block;font-size:clamp(1.8rem,8vw,2.6rem);font-weight:750;overflow-wrap:anywhere}dl{margin:.75rem 0 0}dl div{display:flex;justify-content:space-between;gap:.75rem;padding:.4rem 0;border-top:1px solid #ffffff36}dd{margin:0;text-align:right}small{font-size:.875rem;color:#425765;font-weight:400}[hidden]{display:none}
 
@@ -36,13 +36,19 @@ small{color:#405672}
 .grid{container-type:inline-size}
 .day{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:.22rem;padding:.2rem .15rem;font-variant-numeric:tabular-nums}
 .day .day-amount{width:100%;font-size:.64rem;font-size:clamp(.53rem,2.55cqi,.76rem);line-height:1.15;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
+
+.duty-control{display:flex;align-items:center;gap:.55rem;min-height:2.5rem}
+.duty-control input{width:1.25rem;height:1.25rem;min-height:0;accent-color:var(--blue)}
+.day .day-heading{display:flex;align-items:center;gap:.08rem;font-size:.7rem;font-size:clamp(.65rem,3.2cqi,.85rem);font-weight:650;white-space:nowrap;line-height:1.1}
+.day .duty-icon{font-size:.6rem;font-size:clamp(.55rem,2.4cqi,.68rem);line-height:1;flex-shrink:0}
+.daylist li{overflow-wrap:anywhere}
 </style></head><body><main>
 <header class="masthead"><p class="plant">Пискарёвский молочный завод</p><h1>Калькулятор<br>оплаты рейса</h1></header>
 <form id="trip"><div class="row"><label>Район<select id="district"><option value="5">Московский</option><option value="4f">Фрунзенский</option><option value="1">Сборный</option><option value="pushkin">Пушкин</option></select></label><label>Маршрут<select id="route"></select></label></div>
 <label>Ставка, ₽ за тонну<input id="rate" inputmode="decimal" required maxlength="20" placeholder="Введите ставку"></label>
 <div class="row"><label>Вес груза, кг<input id="weight-kg" inputmode="decimal" required maxlength="20" placeholder="2703,017" aria-describedby="weight-hint"></label><label>Количество точек<input id="stops" inputmode="numeric" required maxlength="12" placeholder="Например, 8"></label></div>
-<label>Дата рейса<input id="trip-date" type="date" required></label><small id="weight-hint">Укажите вес в килограммах. После точки или запятой можно ввести до 3 цифр.</small><small>Оплата за точку — 115 ₽</small><button>Рассчитать</button></form>
-<section aria-label="Результат расчёта"><div>На руки за рейс</div><output id="total" aria-live="polite">—</output><dl id="details" hidden><div><dt>За тоннаж</dt><dd id="cargo"></dd></div><div><dt>За точки</dt><dd id="points"></dd></div><div><dt>Начислено</dt><dd id="gross"></dd></div><div><dt>Налог 13%</dt><dd id="tax"></dd></div></dl><button id="save-trip" class="secondary" type="button" hidden>Сохранить рейс</button><p id="save-status" role="status"></p></section>
+<label>Дата рейса<input id="trip-date" type="date" required></label><small id="weight-hint">Укажите вес в килограммах. После точки или запятой можно ввести до 3 цифр.</small><label class="duty-control"><input id="duty" type="checkbox">Звонок</label><small>Оплата за точку — 115 ₽</small><button>Рассчитать</button></form>
+<section aria-label="Результат расчёта"><div>На руки за рейс</div><output id="total" aria-live="polite">—</output><dl id="details" hidden><div><dt>За тоннаж</dt><dd id="cargo"></dd></div><div><dt>За точки</dt><dd id="points"></dd></div><div id="duty-detail" hidden><dt>Звонок</dt><dd id="duty-amount"></dd></div><div><dt>Начислено</dt><dd id="gross"></dd></div><div><dt>Налог 13%</dt><dd id="tax"></dd></div></dl><button id="save-trip" class="secondary" type="button" hidden>Сохранить рейс</button><p id="save-status" role="status"></p></section>
 <section class="calendar" aria-label="Календарь рейсов"><h2>Календарь рейсов</h2><div class="nav"><button type="button" id="prev" aria-label="Предыдущий месяц">‹</button><strong id="month-label" aria-live="polite"></strong><button type="button" id="next" aria-label="Следующий месяц">›</button></div><dl class="periods" aria-label="Итого на руки по периодам"><div><dt>1–15</dt><dd id="first-period"></dd></div><div><dt id="second-period-label">16–31</dt><dd id="second-period"></dd></div></dl><div id="grid" class="grid"></div><p id="day-title"></p><ul id="day-list" class="daylist"></ul><small>В воскресенье подсвечивается вся неделя. Чем выше сумма, тем ближе цвет к зелёному. Сиреневый — без рейсов, кремовый — одинаковые суммы. История хранится в этом браузере.</small><div class="backup"><button class="secondary" type="button" id="export-history">Экспорт</button><button class="secondary" type="button" id="import-history">Импорт</button></div><input hidden type="file" id="history-file" accept=".json,application/json"><p id="backup-status" role="status"></p></section>
 </main><script>
 const byId = id => document.getElementById(id);
@@ -50,6 +56,13 @@ const form = byId('trip');
 const district = byId('district');
 const route = byId('route');
 const fields = ['rate','weight-kg','stops'].map(byId);
+const dutyInput = byId('duty');
+const dutyGross = 200000n;
+const dutyNet = dutyGross - (dutyGross * 13n + 50n) / 100n;
+function updateRequiredFields() {
+  const dutyOnly = dutyInput.checked && fields.every(field => !field.value.trim());
+  fields.forEach(field => { field.required = !dutyOnly; field.setCustomValidity(''); });
+}
 const currency = new Intl.NumberFormat('ru-RU', {style:'currency', currency:'RUB', minimumFractionDigits:0});
 const driverRoutes = new Map([
   ['5',['Канцыбер','Веселов','Карцев','Краснов','Бирюлин']],
@@ -81,43 +94,65 @@ function money(kopecks) {
 }
 district.addEventListener('change', updateRoutes);
 form.addEventListener('input', event => {
-  event.target.setCustomValidity('');
+  updateRequiredFields();
   clearPending();
   byId('total').textContent = '—';
   byId('details').hidden = true;
 });
+function hasDuty(history,date) {
+  return history.some(entry => entry.kind === 'duty' && entry.date === date);
+}
+function calculation(values, dutyOnly, addDuty) {
+  let cargo = 0n;
+  let points = 0n;
+  if (!dutyOnly) {
+    const [rate, rateScale] = asFraction(values[0]);
+    const [kilograms, weightScale] = asFraction(values[1]);
+    const divisor = rateScale * weightScale * 1000n;
+    cargo = (rate * kilograms * 100n + divisor / 2n) / divisor;
+    points = BigInt(values[2]) * 11500n;
+  }
+  const gross = cargo + points + (addDuty ? dutyGross : 0n);
+  const tax = (gross * 13n + 50n) / 100n;
+  return {cargo,points,gross,tax,net:gross-tax};
+}
+function showCalculation(values,dutyOnly,addDuty) {
+  const result = calculation(values,dutyOnly,addDuty);
+  for (const [id,value] of Object.entries(result)) {
+    byId(id === 'net' ? 'total' : id).textContent = money(value);
+  }
+  byId('duty-detail').hidden = !addDuty;
+  byId('duty-amount').textContent = money(dutyGross);
+  byId('details').hidden = false;
+}
 form.addEventListener('submit', event => {
   event.preventDefault();
   const values = fields.map(parse);
+  const dutyOnly = dutyInput.checked && fields.every(field => !field.value.trim());
   const invalid = values.indexOf(null);
-  if (invalid >= 0) {
+  if (!dutyOnly && invalid >= 0) {
     fields[invalid].setCustomValidity(['Введите ставку с точностью до копеек.','Введите вес в килограммах без пробелов и знака минус. После точки или запятой — до 3 цифр.','Введите целое число от нуля.'][invalid]);
     fields[invalid].reportValidity();
     return;
   }
-  const [rate, rateScale] = asFraction(values[0]);
-  const [kilograms, weightScale] = asFraction(values[1]);
-  const divisor = rateScale * weightScale * 1000n;
-  const cargo = (rate * kilograms * 100n + divisor / 2n) / divisor;
-  const points = BigInt(values[2]) * 11500n;
-  byId('cargo').textContent = money(cargo);
-  byId('points').textContent = money(points);
-  const gross = cargo + points;
-  const tax = (gross * 13n + 50n) / 100n;
-  byId('gross').textContent = money(gross);
-  byId('tax').textContent = money(tax);
-  byId('total').textContent = money(gross - tax);
-  byId('details').hidden = false;
+  const date = dateInput.value;
+  let already;
+  try { already = hasDuty(getHistory(),date); }
+  catch { byId('save-status').textContent = 'Хранилище браузера недоступно.'; return; }
+  const addDuty = dutyInput.checked && !already;
+  showCalculation(values,dutyOnly,addDuty);
   const hasNamedRoutes = driverRoutes.has(district.value);
-  pending = {
-    date: dateInput.value,
-    net: String(gross - tax),
-    district: district.selectedOptions[0].text,
-    route: hasNamedRoutes ? '' : route.value,
-    driver: hasNamedRoutes ? route.value : ''
+  const trip = dutyOnly ? null : {
+    id:Date.now().toString(36)+Math.random().toString(36).slice(2),
+    date, net:String(calculation(values,false,false).net),
+    district:district.selectedOptions[0].text,
+    route:hasNamedRoutes ? '' : route.value,
+    driver:hasNamedRoutes ? route.value : '',
+    weightKg:values[1], stops:values[2]
   };
-  byId('save-trip').hidden = false;
-  byId('save-status').textContent = '';
+  pending = {date,trip,wantsDuty:dutyInput.checked,values,dutyOnly};
+  byId('save-trip').hidden = dutyOnly && already;
+  byId('save-status').textContent = dutyInput.checked && already ? 'Звонок за эту дату уже сохранён.' : '';
 });
 
 updateRoutes();
@@ -135,10 +170,33 @@ function dateFromKey(key) {
 function getHistory() {
   const entries = JSON.parse(localStorage.getItem(storageKey) ?? '[]');
   if (!Array.isArray(entries)) throw new Error('Invalid history');
-  return entries.filter(item => item && /^\d{4}-\d{2}-\d{2}$/.test(item.date) && /^\d+$/.test(item.net));
+  return mergeHistory([],entries.filter(item => item && /^\d{4}-\d{2}-\d{2}$/.test(item.date) && /^\d+$/.test(item.net)));
+
 }
 function writeHistory(entries) {
   localStorage.setItem(storageKey, JSON.stringify(entries));
+}
+// Serialize every read-modify-write, including imports and deletes, across tabs.
+function lockedHistory(change) {
+  if (navigator.locks?.request) return navigator.locks.request(storageKey,change);
+  return new Promise((resolve,reject) => {
+    const request = indexedDB.open('oplata-reysa-lock',1);
+    request.onupgradeneeded = () => request.result.createObjectStore('lock');
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => {
+      const db = request.result;
+      const tx = db.transaction('lock','readwrite');
+      const gate = tx.objectStore('lock').get('history');
+      let result;
+      let error;
+      gate.onsuccess = () => {
+        try { result = change(); }
+        catch (failure) { error = failure; tx.abort(); }
+      };
+      tx.oncomplete = () => { db.close(); resolve(result); };
+      tx.onabort = () => { db.close(); reject(error ?? tx.error); };
+    };
+  });
 }
 function clearPending() {
   pending = null;
@@ -210,7 +268,11 @@ function renderCalendar() {
     const key = dateKey(date);
     const amount = totals.get(key);
     const color = weekColors(date,totals);
-    const cell = element('button',String(day),'day '+(typeof color === 'string' ? color : ''));
+    const cell = element('button','','day '+(typeof color === 'string' ? color : ''));
+    const heading = element('span',String(day),'day-heading');
+    const onDuty = hasDuty(entries,key);
+    if (onDuty) heading.append(element('span','📞','duty-icon'));
+    cell.append(heading);
     if (typeof color === 'number') cell.style.backgroundColor = 'hsl(' + color + ' 55% 91%)';
     cell.type = 'button';
     cell.setAttribute('aria-pressed',String(key === dateInput.value));
@@ -220,7 +282,7 @@ function renderCalendar() {
       amountLabel.title = display;
       cell.append(amountLabel);
       const highlight = {low:'минимум недели',high:'максимум недели'}[color];
-      cell.setAttribute('aria-label',[dateFormat.format(date),display,highlight].filter(Boolean).join(', '));
+      cell.setAttribute('aria-label',[dateFormat.format(date),display,onDuty ? 'Звонок' : '',highlight].filter(Boolean).join(', '));
     }
     cell.addEventListener('click',() => {
       if (dateInput.value === key) return;
@@ -233,23 +295,38 @@ function renderCalendar() {
   const dayEntries = entries.filter(entry => entry.date === dateInput.value);
   const selected = dateInput.value ? dateFormat.format(dateFromKey(dateInput.value)) : 'Выберите дату';
   byId('day-title').textContent = dayEntries.length ? selected + ' · ' + money(sum(dayEntries)) : selected;
-  byId('day-list').replaceChildren(...dayEntries.map(entry => {
-    const item = element('li',[entry.driver,entry.district,entry.route,money(BigInt(entry.net))].filter(Boolean).join(' · '));
-    const remove = element('button','Удалить');
-    remove.type = 'button';
-    remove.addEventListener('click',() => {
-      if (!confirm('Удалить этот рейс из истории?')) return;
-      try {
+  const trips = dayEntries.filter(entry => entry.kind !== 'duty');
+  const duty = dayEntries.find(entry => entry.kind === 'duty');
+  const dateText = dateInput.value ? dateInput.value.slice(8,10)+'.'+dateInput.value.slice(5,7)+'.'+dateInput.value.slice(2,4) : '';
+  const rows = trips.length ? trips : duty ? [null] : [];
+  byId('day-list').replaceChildren(...rows.map((entry,index) => {
+    const hasPhone = Boolean(duty && index === 0);
+    const stops = entry ? entry.stops ?? '—' : '0';
+    const weight = entry ? entry.weightKg?.replace('.',',') ?? '—' : '0';
+    const item = element('li',dateText+' - '+stops+' - '+weight+(hasPhone ? ' 📞' : ''));
+    if (entry) item.append(deleteButton(entry,'Удалить','Удалить этот рейс из истории?'));
+    if (hasPhone) item.append(deleteButton(duty,entry ? 'Удалить звонок' : 'Удалить','Удалить дежурство из истории?'));
+    return item;
+  }));
+
+}
+function deleteButton(entry,label,question) {
+  const remove = element('button',label);
+  remove.type = 'button';
+  remove.addEventListener('click',async () => {
+    if (!confirm(question)) return;
+    try {
+      await lockedHistory(() => {
         const updated = getHistory().filter(item => item.id !== entry.id);
         writeHistory(updated);
         entries = updated;
-        renderCalendar();
-        byId('save-status').textContent = 'Рейс удалён.';
-      } catch { byId('save-status').textContent = 'Не удалось удалить рейс.'; }
-    });
-    item.append(remove);
-    return item;
-  }));
+      });
+      clearPending();
+      renderCalendar();
+      byId('save-status').textContent = entry.kind === 'duty' ? 'Звонок удалён.' : 'Рейс удалён.';
+    } catch { byId('save-status').textContent = 'Не удалось удалить запись.'; }
+  });
+  return remove;
 }
 dateInput.addEventListener('change',() => {
   if (dateInput.value) {
@@ -264,19 +341,38 @@ for (const [id,delta] of [['prev',-1],['next',1]]) {
     renderCalendar();
   });
 }
-byId('save-trip').addEventListener('click',() => {
-  if (!pending) return;
+let saving = false;
+byId('save-trip').addEventListener('click',async () => {
+  if (!pending || saving) return;
+  const draft = pending;
+  saving = true;
+  byId('save-trip').disabled = true;
   try {
-    const entry = {...pending,id:Date.now().toString(36)+Math.random().toString(36).slice(2)};
-    const updated = [...getHistory(),entry];
-    writeHistory(updated);
-    entries = updated;
-    month = dateFromKey(entry.date);
+    let addedDuty = false;
+    await lockedHistory(() => {
+      const current = getHistory();
+      const additions = draft.trip ? [draft.trip] : [];
+      addedDuty = draft.wantsDuty && !hasDuty(current,draft.date);
+      if (addedDuty) additions.push({
+        id:'duty:'+draft.date,date:draft.date,kind:'duty',
+        net:String(dutyNet),district:'',route:''
+      });
+      const updated = mergeHistory(current,additions);
+      if (updated.length !== current.length) writeHistory(updated);
+      entries = updated;
+    });
+    if (pending === draft) {
+      showCalculation(draft.values,draft.dutyOnly,addedDuty);
+      clearPending();
+      byId('save-status').textContent = draft.wantsDuty && !addedDuty
+        ? (draft.trip ? 'Рейс сохранён. Звонок за эту дату уже сохранён.' : 'Звонок за эту дату уже сохранён.')
+        : (draft.trip ? 'Рейс сохранён в календаре.' : 'Звонок сохранён в календаре.');
+    }
+    month = dateFromKey(draft.date);
     month.setDate(1);
-    clearPending();
-    byId('save-status').textContent = 'Рейс сохранён в календаре.';
     renderCalendar();
-  } catch { byId('save-status').textContent = 'Не удалось сохранить рейс. Проверьте настройки хранения в браузере.'; }
+  } catch { byId('save-status').textContent = 'Не удалось сохранить запись. Проверьте настройки хранения в браузере.'; }
+  finally { saving = false; byId('save-trip').disabled = false; }
 });
 window.addEventListener('storage',event => {
   if (event.key === storageKey || event.key === null) {
@@ -291,7 +387,11 @@ function validBackupEntry(entry) {
     typeof entry.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(entry.date) &&
     dateKey(dateFromKey(entry.date)) === entry.date &&
     typeof entry.net === 'string' && /^\d{1,50}$/.test(entry.net) &&
-    typeof entry.district === 'string' && typeof entry.route === 'string';
+    typeof entry.district === 'string' && typeof entry.route === 'string' &&
+    (entry.kind === undefined || entry.kind === 'duty') &&
+    (entry.kind !== 'duty' || entry.net === String(dutyNet)) &&
+    (entry.stops === undefined || typeof entry.stops === 'string' && /^\d+$/.test(entry.stops)) &&
+    (entry.weightKg === undefined || typeof entry.weightKg === 'string' && /^(?:\d+(?:\.\d+)?|\.\d+)$/.test(entry.weightKg));
 }
 function readLegacyBackup(backup) {
   if (!backup || typeof backup !== 'object' || Array.isArray(backup)) throw new Error('Invalid backup');
@@ -304,7 +404,14 @@ function readLegacyBackup(backup) {
     if (!day || typeof day.net !== 'number' || typeof day.district !== 'string' ||
         typeof day.gross !== 'number' || typeof day.tax !== 'number' ||
         !Number.isSafeInteger(Math.round(day.net * 100)) || day.net < 0) throw new Error('Invalid legacy entry');
+    const details = {};
+    if (Number.isSafeInteger(day.points) && day.points >= 0) details.stops = String(day.points);
+    if (typeof day.tonnage === 'number' && day.tonnage >= 0 &&
+        Number.isSafeInteger(Math.round(day.tonnage * 1000000))) {
+      details.weightKg = String(Math.round(day.tonnage * 1000000) / 1000);
+    }
     return {
+      ...details,
       id: 'legacy:' + JSON.stringify([driver,date]),
       date,
       net: String(Math.round(day.net * 100)),
@@ -323,15 +430,23 @@ function readBackup(text) {
   return backup.entries;
 }
 function mergeHistory(current, imported) {
-  const known = new Set(current.map(entry => entry.id));
-  const merged = [...current];
-  for (const entry of imported) {
-    if (known.has(entry.id)) continue;
-    known.add(entry.id);
-    const {id,date,net,district,route,driver} = entry;
-    merged.push({id,date,net,district,route,driver: typeof driver === 'string' ? driver : ''});
+  const known = new Map();
+  for (const entry of [...current,...imported]) {
+    const id = entry.kind === 'duty' ? 'duty:'+entry.date : entry.id;
+    if (known.has(id)) {
+      const existing = known.get(id);
+      // An original legacy backup can restore fields absent from a previous import.
+      if (existing.kind !== 'duty' && entry.kind !== 'duty') {
+        if (existing.stops === undefined && entry.stops !== undefined) existing.stops = entry.stops;
+        if (existing.weightKg === undefined && entry.weightKg !== undefined) existing.weightKg = entry.weightKg;
+      }
+      continue;
+    }
+    known.set(id,entry.kind === 'duty'
+      ? {id,date:entry.date,kind:'duty',net:String(dutyNet),district:'',route:''}
+      : {...entry,id});
   }
-  return merged;
+  return [...known.values()];
 }
 function serializeBackup(entries) {
   return JSON.stringify({format:storageKey,entries},null,2).replace(/[\u007f-\uffff]/g,
@@ -398,11 +513,15 @@ historyFile.addEventListener('change',async () => {
     return;
   }
   try {
-    const current = getHistory();
-    const merged = mergeHistory(current,imported);
-    const added = merged.length - current.length;
-    if (added) writeHistory(merged);
-    entries = merged;
+    let added = 0;
+    await lockedHistory(() => {
+      const current = getHistory();
+      const merged = mergeHistory(current,imported);
+      added = merged.length - current.length;
+      writeHistory(merged);
+      entries = merged;
+    });
+    clearPending();
     renderCalendar();
     backupStatus.textContent = added ? 'Добавлено рейсов: ' + added + '.' : 'В файле нет новых рейсов.';
   } catch { backupStatus.textContent = 'Не удалось сохранить импортированные рейсы.'; }
