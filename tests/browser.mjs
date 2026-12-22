@@ -49,6 +49,9 @@ try {
  assert.equal(await evaluate('readExtension().fuel.length'),4);
  assert.deepEqual(await rect(),prior);
  assert.equal(await evaluate('document.querySelectorAll(".day[aria-pressed=true] .day-icon:not(:empty)").length'),4);
+ const label=await evaluate('document.querySelector(".day[aria-pressed=true]").getAttribute("aria-label")');for(const text of ['Звонок','Основная топливная карта','Карта с дыркой','Личные средства'])assert.ok(label.includes(text));
+ assert.ok(await evaluate('document.querySelector("#fuel-list").textContent.includes("72")'));
+
  await fill('fuel-limit','100');await evaluate('document.querySelector("#limit-form").requestSubmit()');await sleep(150);
  assert.equal(await evaluate('monthlyFuel(readExtension(),"2026-12").remaining.toString()'),'49625');
  for (const width of [320,360,390,430]) {await send('Emulation.setDeviceMetricsOverride',{width,height:780,deviceScaleFactor:1,mobile:true});await sleep(100);assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true,'overflow '+width);assert.equal(await evaluate('new Set([...document.querySelectorAll(".day")].map(e=>e.getBoundingClientRect().height)).size'),1);}
@@ -75,12 +78,18 @@ try {
  const insertTrip=id=>'lockedHistory(()=>{const current=getHistory();writeHistory([...current,{id:'+JSON.stringify(id)+',date:"2026-12-18",net:"1",district:"test",route:"test"}])})';
  await Promise.all([evaluate(insertTrip('concurrent-a')),evaluate(insertTrip('concurrent-b'),sessionId)]);await sleep(200);
  assert.equal(await evaluate('getHistory().filter(e=>e.id.startsWith("concurrent-")).length'),2);
+
+ await Promise.all([evaluate('Object.defineProperty(navigator,"locks",{value:undefined,configurable:true})'),evaluate('Object.defineProperty(navigator,"locks",{value:undefined,configurable:true})',sessionId)]);
+ await Promise.all([evaluate(insertTrip('idb-a')),evaluate(insertTrip('idb-b'),sessionId)]);await sleep(200);assert.equal(await evaluate('getHistory().filter(e=>e.id.startsWith("idb-")).length'),2);
+ await evaluate('lockedHistory(()=>writeHistory(getHistory().filter(e=>!e.id.startsWith("idb-"))))');await Promise.all([evaluate('delete navigator.locks'),evaluate('delete navigator.locks',sessionId)]);
+ console.log('PASS IndexedDB locking fallback with two tabs');
  const backup=await evaluate('lockedHistory(()=>serializeBackup(getHistory()))');const parsed=JSON.parse(backup);assert.equal(parsed.entries.length,7);assert.equal(parsed.extension.fuel.length,4);
  await send('Target.closeTarget',{targetId});
  // Independent duty and trip deletion, then a persisted draft across reload.
  await fill('trip-date','2026-12-19');await fill('weight-kg','');await fill('stops','');
  await evaluate('document.querySelector("#district").value="1";document.querySelector("#district").dispatchEvent(new Event("change"));document.querySelector("#duty").checked=true;document.querySelector("#duty").dispatchEvent(new Event("input",{bubbles:true}));document.querySelector("#trip").requestSubmit()');await click('save-trip');
  assert.equal(await evaluate('getHistory().filter(e=>e.date==="2026-12-19").length'),1);
+ assert.equal(await evaluate('document.querySelector(".day[aria-pressed=true]").classList.contains("duty-only")'),true);
  await fill('weight-kg','1000');await evaluate('document.querySelector("#trip").requestSubmit()');assert.equal(await evaluate('document.querySelector("#save-trip").hidden'),true);
  await fill('stops','10');await evaluate('document.querySelector("#trip").requestSubmit()');await click('save-trip');
  assert.equal(await evaluate('getHistory().filter(e=>e.date==="2026-12-19").length'),2);
@@ -94,6 +103,7 @@ try {
  await fill('trip-date','2026-12-15');await evaluate('document.querySelector("#trip-date").dispatchEvent(new Event("change"));document.querySelector("#fuel-list li:first-child button").click()');
  await fill('fuel-date','2027-01-01');await fill('fuel-method','hole');await evaluate('document.querySelector("#fuel-method").dispatchEvent(new Event("change"))');await fill('fuel-amount','1000');await evaluate('document.querySelector("#fuel-form").requestSubmit()');await sleep(150);
  assert.equal(await evaluate('monthlyFuel(readExtension(),"2026-12").usage.toString()'),'20125');assert.equal(await evaluate('readExtension().fuel.some(f=>f.date==="2027-01-01"&&f.method==="hole")'),true);
+ assert.equal(await evaluate('document.querySelector("#day-title").textContent.includes("₽")'),false);assert.equal(await evaluate('document.querySelector(".day[aria-pressed=true]").getAttribute("aria-label").includes("Карта с дыркой")'),true);
  await evaluate('document.querySelector("#fuel-list li button:nth-of-type(2)").click()');await sleep(150);assert.equal(await evaluate('readExtension().fuel.length'),3);
  assert.equal(await evaluate('Object.keys(readExtension().deleted).some(id=>id.startsWith("fuel:"))'),true);
 

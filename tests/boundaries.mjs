@@ -17,3 +17,12 @@ assert.equal(a.value('mergeFuel(fuelData.fuel,[{...fuelData.fuel[0],ml:"10"}],{}
 assert.equal(a.value('mergeFuel(fuelData.fuel,[{...fuelData.fuel[0],ml:"10"}],{},()=>"replace")[0].ml'),'10');
 a.ctx.russian={...row('ru'),driver:'Канцыбер',district:'Московский'};a.run('writeState([russian],blankExtension())');const encoded=a.run('serializeBackup(getHistory())');assert.ok(encoded.includes('\\u'));a.ctx.encoded=encoded;assert.equal(a.value('readBackup(encoded).history[0].driver'),'Канцыбер');
 console.log('PASS boundaries: 4000 deduction, zero/over limit, year transition, leap dates, conflict choices, Unicode backup');
+for(const v of ['-1','1e5','2703.0171','Infinity','']){a.ctx.invalid=v;assert.equal(a.value('parse({id:"weight-kg",value:invalid})'),null)}
+assert.equal(a.value('parse({id:"weight-kg",value:"2703,017"})'),'2703.017');assert.equal(a.value('parse({id:"weight-kg",value:"0"})'),'0');assert.equal(a.value('parse({id:"stops",value:"1.5"})'),null);assert.equal(a.value('parse({id:"rate",value:"2234,10"})'),'2234.10');
+assert.throws(()=>a.run('readBackup("{")'));
+console.log('PASS input and truncated JSON');
+assert.equal(a.value('weekColors(new Date(2020,11,7,12),new Map([["2020-12-07",100n],["2020-12-08",200n]]))'),'low');
+assert.equal(a.value('weekColors(new Date(2020,11,8,12),new Map([["2020-12-07",100n],["2020-12-08",200n]]))'),'high');
+assert.equal(a.value('weekColors(new Date(2020,11,9,12),new Map([["2020-12-07",100n],["2020-12-08",200n]]))'),'week-empty');
+assert.equal(a.value('weekColors(new Date(2020,11,7,12),new Map([["2020-12-07",100n],["2020-12-08",100n]]))'),'week-even');
+console.log('PASS weekly color extrema, empty and equal amounts');
