@@ -35,7 +35,7 @@ try {
  assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true);
 
  const fill=async(id,value)=>evaluate('document.getElementById('+JSON.stringify(id)+').value='+JSON.stringify(value)+';document.getElementById('+JSON.stringify(id)+').dispatchEvent(new Event("input",{bubbles:true}));');
- const click=async(id)=>{await evaluate('document.getElementById('+JSON.stringify(id)+').click()');await sleep(120)};
+ const click=async(id)=>{if(id==='save-trip')await sleep(150);await evaluate('document.getElementById('+JSON.stringify(id)+').click()');await sleep(120)};
  const date='2026-12-15';
  await evaluate('document.querySelector("#district").value="1";document.querySelector("#district").dispatchEvent(new Event("change"));');
  assert.equal(await evaluate('document.querySelector("#rate").value'),'2050');
@@ -206,6 +206,36 @@ try {
  assert.ok(await evaluate('byId("first-report").textContent.includes(money(8700n)) && byId("first-report").textContent.includes("Разница")'));
  assert.ok(await evaluate('byId("second-report").textContent.includes(money(7n)) && byId("second-report").textContent.includes("Основной итог")'));
  console.log('PASS independent review P0-3: actual calendar preserves 88 rubles/6 kopecks and separately displays 87 rubles/7 kopecks');
+
+ // New P0: a stale calculation must never clear a duty deletion, including a second deletion generation.
+ for(const [page,day] of [['/index','2027-03-01'],['/rollback','2027-03-02']]){
+   await navigate(page);
+   const tab=await send('Target.createTarget',{url:origin+page});const peer=(await send('Target.attachToTarget',{targetId:tab.targetId,flatten:true})).sessionId;
+   await send('Runtime.enable',{},peer);await send('Page.enable',{},peer);await sleep(350);
+   if(page==='/rollback')await Promise.all([evaluate('Object.defineProperty(navigator,"locks",{value:undefined,configurable:true})'),evaluate('Object.defineProperty(navigator,"locks",{value:undefined,configurable:true})',peer)]);
+   const waitFor=async(expression,sessionId)=>{for(let i=0;i<60;i++){if(await evaluate(expression,sessionId))return;await sleep(50);}throw Error('Timed out: '+expression);};
+   const calculateDuty=async(sessionId)=>{
+     await evaluate('district.value="1";district.dispatchEvent(new Event("change"));byId("weight-kg").value="";byId("stops").value="";dateInput.value='+JSON.stringify(day)+';dateInput.dispatchEvent(new Event("change"));dutyInput.checked=true;dutyInput.dispatchEvent(new Event("input",{bubbles:true}));form.requestSubmit()',sessionId);
+     await waitFor('pending?.date==='+JSON.stringify(day)+'&&!byId("save-trip").hidden',sessionId);
+   };
+   const saveDuty=async(sessionId)=>{await evaluate('byId("save-trip").click()',sessionId);await waitFor('!saving && pending===null',sessionId);};
+   const removeDuty=async(sessionId)=>{acceptDialogs=true;await evaluate('byId("day-list").querySelector("li button").click()',sessionId);await waitFor('!hasDuty(getHistory(),'+JSON.stringify(day)+')',sessionId);};
+   const id='duty:'+day;
+   await calculateDuty();assert.equal(await evaluate('pending.dutyDeletion'),null);
+   await calculateDuty(peer);await saveDuty(peer);assert.equal(await evaluate('getHistory().find(e=>e.id==='+JSON.stringify(id)+').net',peer),'174000');await removeDuty(peer);
+   const firstToken=await evaluate('readExtension().dutyDeletionTokens['+JSON.stringify(id)+']',peer);assert.ok(firstToken);
+   await saveDuty();assert.equal(await evaluate('hasDuty(getHistory(),'+JSON.stringify(day)+')'),false);assert.equal(await evaluate('readExtension().deleted['+JSON.stringify(id)+']'),true);assert.equal(await evaluate('readExtension().dutyDeletionTokens['+JSON.stringify(id)+']'),firstToken);assert.ok(await evaluate('byId("save-status").textContent.includes("Звонок удалён после расчёта")'));
+   // Recalculate after observing the first deletion. Another save/delete before this draft completes creates a different token.
+   await calculateDuty();assert.equal(await evaluate('pending.dutyDeletion'),firstToken);assert.ok(await evaluate('byId("save-status").textContent.includes("добавит его заново")'));
+   await calculateDuty(peer);await saveDuty(peer);await removeDuty(peer);
+   const secondToken=await evaluate('readExtension().dutyDeletionTokens['+JSON.stringify(id)+']',peer);assert.notEqual(secondToken,firstToken);
+   await saveDuty();assert.equal(await evaluate('hasDuty(getHistory(),'+JSON.stringify(day)+')'),false);assert.equal(await evaluate('readExtension().dutyDeletionTokens['+JSON.stringify(id)+']'),secondToken);assert.ok(await evaluate('byId("save-status").textContent.includes("Звонок удалён после расчёта")'));
+   assert.equal(await evaluate('readBackup(serializeBackup(getHistory())).extra.dutyDeletionTokens['+JSON.stringify(id)+']'),secondToken);
+   // A new intentional calculation after the latest deletion is allowed and clears only that deletion.
+   await calculateDuty();assert.equal(await evaluate('pending.dutyDeletion'),secondToken);await saveDuty();assert.equal(await evaluate('getHistory().find(e=>e.id==='+JSON.stringify(id)+').net'),'174000');assert.equal(await evaluate('Object.hasOwn(readExtension().deleted,'+JSON.stringify(id)+')'),false);assert.equal(await evaluate('Object.hasOwn(readExtension().dutyDeletionTokens,'+JSON.stringify(id)+')'),false);
+   await send('Target.closeTarget',{targetId:tab.targetId});
+   console.log('PASS new P0: stale duty rejected, repeated deletion generation rejected, intentional re-add allowed on '+page);
+ }
  assert.deepEqual(errors,[]);
  console.log('PASS Edge headless: baseline CSP, migration on same origin, calculation, calendar, 320px');
 } finally {socket?.close();browser.kill();freshServer?.closeAllConnections();freshServer?.close();server.closeAllConnections();server.close();await sleep(500);if(path.dirname(profile)===os.tmpdir()&&path.basename(profile).startsWith("reys-test-"))await rm(profile,{recursive:true,force:true}).catch(()=>{});}

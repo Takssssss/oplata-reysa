@@ -38,3 +38,8 @@ assert.equal(guard.value('mergeExtension({...blankExtension(),limits:{"2026-12":
 console.log('PASS audit: state validation before journal, operation/limit tombstones, conflict resolution in both directions');
 const priorCopy=JSON.parse(backup);delete priorCopy.extension.deletedLimits;b.ctx.priorCopy=priorCopy;assert.deepEqual(b.value('readBackup(JSON.stringify(priorCopy)).extra.deletedLimits'),{});
 console.log('PASS existing v2 backups without limit tombstones remain readable');
+const oldV2=JSON.parse(backup);delete oldV2.extension.dutyDeletionTokens;b.ctx.oldV2=oldV2;assert.deepEqual(b.value('readBackup(JSON.stringify(oldV2)).extra.dutyDeletionTokens'),{});
+const dutyGuard=harness();dutyGuard.run('writeState([{id:"duty:2027-03-01",date:"2027-03-01",kind:"duty",net:"174000",district:"",route:""}],blankExtension())');dutyGuard.run('writeHistory([])');const dutyMarker=dutyGuard.value('readExtension().dutyDeletionTokens["duty:2027-03-01"]');assert.ok(dutyMarker);assert.equal(dutyGuard.value('dutyDeletionSnapshot(readExtension(),"2027-03-01")'),dutyMarker);
+assert.equal(dutyGuard.value('readBackup(serializeBackup(getHistory())).extra.dutyDeletionTokens["duty:2027-03-01"]'),dutyMarker);
+assert.equal(dutyGuard.value('dutyDeletionSnapshot({...blankExtension(),deleted:{"duty:2027-03-01":true}},"2027-03-01")'),'legacy');
+console.log('PASS duty deletion token round-trip and backward-compatible legacy marker');
