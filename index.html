@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EcxhHlkjJybc+esHiF82FgUIuJVAnNjlw4ULm9bEXOk='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#103b77"><title>Калькулятор оплаты рейса 1.3</title>
+<html lang="ru"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-O/3eRMkC9hrqFal9xl3W2e5QhKzrUV7VobtttDRqSgg='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#103b77"><title>Калькулятор оплаты рейса 1.3</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#eaf0f3;color:#122739;font:1rem system-ui,sans-serif}main{max-width:34rem;margin:auto;padding:1.5rem 1rem 2rem}h1{font-size:clamp(1.7rem,6vw,2.4rem);line-height:1.1;margin:.25rem 0 1.25rem}form{background:white;border-radius:1.25rem;padding:1rem;display:grid;gap:1rem;box-shadow:0 6px 24px #12273913}.row{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}.row label{min-width:0}label{display:grid;gap:.35rem;font-weight:650}input,select,button{font:inherit;width:100%;min-height:3rem;border-radius:.65rem}input,select{border:1px solid #8b9ca8;padding:.55rem .65rem;background:#fff;color:inherit}select{appearance:none;padding-right:1.6rem;background:linear-gradient(45deg,transparent 50%,#425765 50%) right .82rem center/5px 5px no-repeat,linear-gradient(135deg,#425765 50%,transparent 50%) right .52rem center/5px 5px no-repeat}button{border:0;background:#087657;color:white;font-weight:750;cursor:pointer}section{margin-top:1rem;background:#122739;color:white;border-radius:1.25rem;padding:1rem 1.15rem}output{display:block;font-size:clamp(1.8rem,8vw,2.6rem);font-weight:750;overflow-wrap:anywhere}dl{margin:.75rem 0 0}dl div{display:flex;justify-content:space-between;gap:.75rem;padding:.4rem 0;border-top:1px solid #ffffff36}dd{margin:0;text-align:right}small{font-size:.875rem;color:#425765;font-weight:400}[hidden]{display:none}
 
@@ -42,17 +42,27 @@ small{color:#405672}
 .day .day-heading{display:flex;align-items:center;gap:.08rem;font-size:.7rem;font-size:clamp(.65rem,3.2cqi,.85rem);font-weight:650;white-space:nowrap;line-height:1.1}
 .day .duty-icon{font-size:.6rem;font-size:clamp(.55rem,2.4cqi,.68rem);line-height:1;flex-shrink:0}
 .daylist li{overflow-wrap:anywhere}
+/* Keep the date, amount and icon grid independent of content. */
+.day{display:grid;grid-template-rows:1.05rem .95rem 1.35rem;align-content:center;justify-items:center;gap:.12rem;height:4.35rem;min-height:4.35rem;text-align:center;padding:.18rem .08rem;min-width:0}
+.day .day-heading{display:block;text-align:center;line-height:1.05rem;font-size:.8rem}
+.day .day-amount{display:block;height:.95rem;line-height:.95rem;font-size:clamp(.62rem,3.2cqi,.78rem);text-align:center;letter-spacing:-.03em}
+.day .day-icons{display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,.62rem);width:100%;max-width:2.1rem;gap:.04rem;justify-items:center}
+.day .day-icon{font-size:.57rem;line-height:.62rem;font-weight:800;white-space:nowrap;min-width:.58rem;min-height:.62rem}
+.day-icon:not(:empty).icon-1::before,.day-icon:not(:empty).icon-2::before,.day-icon:not(:empty).icon-3::before{content:"";display:inline-block;width:.27rem;height:.34rem;border:1px solid currentColor;border-right-width:2px;border-radius:1px;margin-right:1px;vertical-align:baseline}.icon-0{color:#103b77}.icon-1,.legend-main{color:#242424}.icon-2,.legend-hole{color:#a41420}.icon-3,.legend-personal{color:#a44c09}
+.period-detail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}.period-detail article{min-width:0;background:#eef5fd;padding:.55rem;border-radius:.65rem;color:var(--navy);font-size:.8rem}.period-detail article div{display:flex;flex-direction:column;gap:.15rem;margin:.5rem 0}.period-detail strong{overflow-wrap:anywhere}.period-detail small{display:block;font-size:.72rem}.warning{color:#9e1d26}
+#fuel-form,#limit-form{box-shadow:none;padding:.75rem;gap:.65rem;margin-top:.65rem}.fuel-month{border-top:1px solid var(--line);margin-top:1rem;padding-top:1rem}.fuel-month ul{padding-left:1rem}.fuel-month p{margin:.5rem 0}#fuel-progress{width:100%;accent-color:var(--blue)}#fuel-status:empty,#fuel-warning:empty{display:none}.legend{display:flex;flex-wrap:wrap;gap:.3rem .6rem;font-size:.72rem;margin:.6rem 0}footer{margin-top:1.2rem;text-align:center;color:var(--navy);font-size:.84rem}footer small{display:block;margin-top:.3rem;font-size:.72rem}#export-original{margin-top:.65rem}
+@media(max-width:360px){main{padding-inline:.5rem}.calendar{padding-inline:.65rem}.period-detail article{padding:.4rem}}
 </style></head><body><main>
 <header class="masthead"><p class="plant">Пискарёвский молочный завод</p><h1>Калькулятор<br>оплаты рейса</h1></header>
 <form id="trip"><div class="row"><label>Район<select id="district"><option value="5">Московский</option><option value="4f">Фрунзенский</option><option value="1">Сборный</option><option value="pushkin">Пушкин</option><option value="kirov">Кировский</option></select></label><label>Маршрут<select id="route"></select></label></div>
 <label>Ставка, ₽ за тонну<input id="rate" inputmode="decimal" required maxlength="20" placeholder="Введите ставку"></label>
 <div class="row"><label>Вес груза, кг<input id="weight-kg" inputmode="decimal" required maxlength="20" placeholder="2703,017" aria-describedby="weight-hint"></label><label>Количество точек<input id="stops" inputmode="numeric" required maxlength="12" placeholder="Например, 8"></label></div>
-<label>Дата рейса<input id="trip-date" type="date" required></label><small id="weight-hint">Укажите вес в килограммах. После точки или запятой можно ввести до 3 цифр.</small><label class="duty-control"><input id="duty" type="checkbox">Звонок</label><small>Оплата за точку — 115 ₽</small><button>Рассчитать</button></form>
+<label>Дата рейса<input id="trip-date" type="date" required></label><small id="weight-hint">Укажите вес в килограммах. После точки или запятой можно ввести до 3 цифр.</small><label class="duty-control"><input id="duty" type="checkbox">Звонок</label><small>Оплата за точку — 115 ₽</small><small id="draft-status" role="status" hidden></small><button>Рассчитать</button></form>
 <section aria-label="Результат расчёта"><div>На руки за рейс</div><output id="total" aria-live="polite">—</output><dl id="details" hidden><div><dt>За тоннаж</dt><dd id="cargo"></dd></div><div><dt>За точки</dt><dd id="points"></dd></div><div id="duty-detail" hidden><dt>Звонок</dt><dd id="duty-amount"></dd></div><div><dt>Начислено</dt><dd id="gross"></dd></div><div><dt>Налог 13%</dt><dd id="tax"></dd></div></dl><button id="save-trip" class="secondary" type="button" hidden>Сохранить рейс</button><p id="save-status" role="status"></p></section>
 <section class="calendar" aria-label="Календарь рейсов"><h2>Календарь рейсов</h2><div class="nav"><button type="button" id="prev" aria-label="Предыдущий месяц">‹</button><strong id="month-label" aria-live="polite"></strong><button type="button" id="next" aria-label="Следующий месяц">›</button></div><dl class="periods" aria-label="Итого на руки по периодам"><div><dt>1–15</dt><dd id="first-period"></dd></div><div><dt id="second-period-label">16–31</dt><dd id="second-period"></dd></div></dl><div class="period-detail" id="period-reports"><article id="first-report"></article><article id="second-report"></article></div><div id="grid" class="grid"></div><p id="day-title"></p><ul id="day-list" class="daylist"></ul><ul id="fuel-list" class="daylist"></ul>
 <button class="secondary" id="add-fuel" type="button">Добавить заправку</button>
-<form id="fuel-form" hidden><label>Дата заправки<input type="date" id="fuel-date" required></label><label>Способ оплаты<select id="fuel-method"><option value="main">Основная топливная карта</option><option value="hole">Карта с дыркой</option><option value="personal">Личные средства</option></select></label><div class="row"><label>Литры<input id="fuel-litres" inputmode="decimal" maxlength="20" required placeholder="30,250"></label><label id="fuel-amount-label" hidden>Сумма, ₽<input id="fuel-amount" inputmode="decimal" maxlength="20" placeholder="900"></label></div><label>Комментарий (необязательно)<input id="fuel-comment" maxlength="500"></label><button type="submit">Сохранить заправку</button><button type="button" class="secondary" id="cancel-fuel">Отмена</button></form><p id="fuel-status" role="status"></p><small>В воскресенье сравнивается оплата за рейсы без доплаты за звонок. Чем выше сумма, тем ближе цвет к зелёному. Голубой — только звонок, сиреневый — без записей, кремовый — одинаковые суммы. История хранится в этом браузере.</small><div class="fuel-month"><h2>Топливо за месяц</h2><p id="fuel-month-label"></p><form id="limit-form"><label>Лимит основной карты, л<input id="fuel-limit" inputmode="decimal" maxlength="20" placeholder="Не задан"></label><button type="submit" class="secondary">Сохранить лимит</button><button type="button" id="clear-limit" class="secondary">Убрать лимит</button></form><p id="fuel-summary"></p><progress id="fuel-progress" max="100" value="0" hidden></progress><p id="fuel-warning" role="status"></p><ul id="fuel-stats"></ul></div><div class="backup"><button class="secondary" type="button" id="export-history">Экспорт</button><button class="secondary" type="button" id="import-history">Импорт</button></div><input hidden type="file" id="history-file" accept=".json,application/json"><p id="backup-status" role="status"></p><button class="secondary" type="button" id="export-original">Копия истории до обновления</button></section>
-</main><script>
+<form id="fuel-form" hidden><label>Дата заправки<input type="date" id="fuel-date" required></label><label>Способ оплаты<select id="fuel-method"><option value="main">Основная топливная карта</option><option value="hole">Карта с дыркой</option><option value="personal">Личные средства</option></select></label><div class="row"><label>Литры<input id="fuel-litres" inputmode="decimal" maxlength="20" required placeholder="30,250"></label><label id="fuel-amount-label" hidden>Сумма, ₽<input id="fuel-amount" inputmode="decimal" maxlength="20" placeholder="900"></label></div><label>Комментарий (необязательно)<input id="fuel-comment" maxlength="500"></label><button type="submit">Сохранить заправку</button><button type="button" class="secondary" id="cancel-fuel">Отмена</button></form><p id="fuel-status" role="status"></p><small>В воскресенье сравнивается оплата за рейсы без доплаты за звонок. Чем выше сумма, тем ближе цвет к зелёному. Голубой — только звонок, сиреневый — без записей, кремовый — одинаковые суммы. История хранится в этом браузере. В клетке — доход после НДФЛ до удержания топлива, в итогах периодов — с удержаниями. Для работы в другом браузере или на другом телефоне перенесите историю через экспорт и импорт.</small><p class="legend"><span>☎ Звонок</span><span class="legend-main">О Основная карта</span><span class="legend-hole">К Карта с дыркой</span><span class="legend-personal">Л Личные средства</span></p><div class="fuel-month"><h2>Топливо за месяц</h2><p id="fuel-month-label"></p><form id="limit-form"><label>Лимит основной карты, л<input id="fuel-limit" inputmode="decimal" maxlength="20" placeholder="Не задан"></label><button type="submit" class="secondary">Сохранить лимит</button><button type="button" id="clear-limit" class="secondary">Убрать лимит</button></form><p id="fuel-summary"></p><progress id="fuel-progress" max="100" value="0" hidden></progress><p id="fuel-warning" role="status"></p><ul id="fuel-stats"></ul></div><div class="backup"><button class="secondary" type="button" id="export-history">Экспорт</button><button class="secondary" type="button" id="import-history">Импорт</button></div><input hidden type="file" id="history-file" accept=".json,application/json"><p id="backup-status" role="status"></p><button class="secondary" type="button" id="export-original">Копия истории до обновления</button><button class="secondary" id="export-recovery" type="button" hidden>Скачать данные для восстановления</button></section>
+<footer><strong>Автор проекта: Михаил Канцыбер</strong><small>Разработка цифровых инструментов и 3D-печать. · версия 1.3</small></footer></main><script>
 const byId = id => document.getElementById(id);
 const form = byId('trip');
 const district = byId('district');
@@ -62,6 +72,7 @@ const dutyInput = byId('duty');
 const rateInput = byId('rate');
 const districtRates = new Map([['5','2234'],['kirov','2340'],['pushkin','2340'],['1','2050']]);
 let automaticRate = false;
+let tripDraftId=null;
 function updateDistrictRate() {
   rateInput.value = districtRates.get(district.value) ?? '';
   automaticRate = Boolean(rateInput.value);
@@ -113,6 +124,7 @@ district.addEventListener('change', () => {
 });
 form.addEventListener('input', event => {
   if (event.target === rateInput) automaticRate = false;
+  if(saving && pending)tripDraftId=null;
   updateRequiredFields();
   clearPending();
   byId('total').textContent = '—';
@@ -163,7 +175,7 @@ form.addEventListener('submit', event => {
   const hasNamedRoutes = driverRoutes.has(district.value);
   const tripResult=dutyOnly ? null : calculation(values,false,false);
   const trip = dutyOnly ? null : {
-    id:Date.now().toString(36)+Math.random().toString(36).slice(2),
+    id:tripDraftId ??= Date.now().toString(36)+Math.random().toString(36).slice(2),
     date, net:String(tripResult.net), gross:String(tripResult.gross), tax:String(tripResult.tax), rate:values[0], calculationVersion:'1.2-trip',
     district:district.selectedOptions[0].text,
     route:hasNamedRoutes ? '' : route.value,
@@ -171,6 +183,7 @@ form.addEventListener('submit', event => {
     weightKg:values[1], stops:values[2]
   };
   pending = {date,trip,wantsDuty:dutyInput.checked,values,dutyOnly};
+  persistTripDraft();
   byId('save-trip').hidden = dutyOnly && already;
   byId('save-status').textContent = dutyInput.checked && already ? 'Звонок за эту дату уже сохранён.' : '';
 });
@@ -204,7 +217,7 @@ function parseHistory(raw) {
   return history;
 }
 function blankExtension() {
-  return {schema:1, fuel:[], limits:{}, deleted:{}, knownIds:[], legacyProfile:null};
+  return {schema:1, fuel:[], limits:{}, deleted:{}, knownIds:[], legacyProfile:null,profileId:null};
 }
 function readExtension() {
   const raw = localStorage.getItem(extensionKey);
@@ -218,7 +231,7 @@ function validateExtension(data) {
       !data.knownIds.every(id => typeof id === 'string') ||
       new Set(data.knownIds).size !== data.knownIds.length ||
       !Object.entries(data.deleted).every(([id,value]) => id && value === true) ||
-      !(data.legacyProfile === null || typeof data.legacyProfile === 'string')) throw new Error('Неизвестный или повреждённый формат дополнительных данных.');
+      !(data.legacyProfile === null || typeof data.legacyProfile === 'string') || !(data.profileId==null||typeof data.profileId==='string')) throw new Error('Неизвестный или повреждённый формат дополнительных данных.');
   if (!data.fuel.every(validFuel) || new Set(data.fuel.map(item=>item.id)).size!==data.fuel.length || Object.entries(data.limits).some(([month,value])=>!/^\d{4}-(0[1-9]|1[0-2])$/.test(month) || !validQuantity(value,true))) throw new Error('Повреждены заправки или лимиты.');
   return data;
 }
@@ -233,6 +246,7 @@ function recoverTransaction() {
   if (current !== transaction.beforeHistory && current !== transaction.afterHistory) throw new Error('История изменена во время восстановления. Экспортируйте оригинал.');
   localStorage.setItem(storageKey,transaction.afterHistory);
   localStorage.setItem(extensionKey,transaction.afterExtension);
+  if(localStorage.getItem(storageKey)!==transaction.afterHistory||localStorage.getItem(extensionKey)!==transaction.afterExtension)throw new Error('Не удалось подтвердить запись данных.');
   localStorage.removeItem(journalKey);
 }
 function prepareStorage() {
@@ -242,8 +256,10 @@ function prepareStorage() {
   if (localStorage.getItem(originalKey) === null) localStorage.setItem(originalKey,JSON.stringify({schema:1,history:raw}));
   const history = parseHistory(raw);
   const extra = readExtension();
+  extra.profileId ??= Date.now().toString(36)+Math.random().toString(36).slice(2);
   // The emergency 1.2 page may have removed or added entries while 1.3 was inactive.
   const ids = new Set(history.map(entry => entry.id));
+  if(history.some(entry=>Object.hasOwn(extra.deleted,entry.id)))throw new Error('В текущей истории обнаружена ранее удалённая операция. Скачайте данные для восстановления.');
   const deleted = Object.assign(Object.create(null),extra.deleted);
   extra.knownIds.filter(id=>!ids.has(id)).forEach(id=>{deleted[id]=true});
   extra.deleted = deleted;
@@ -317,20 +333,26 @@ function monthlyFuel(extra,monthKey) {
   const limit=Object.hasOwn(extra.limits,monthKey)?BigInt(extra.limits[monthKey]):null;
   return {fuel,usage,limit,remaining:limit===null?null:limit-usage};
 }
-function mergeFuel(current,imported,deleted) {
+function mergeFuel(current,imported,deleted,conflict=null) {
   const known=new Map(current.map(item=>[item.id,item]));
   for(const item of imported){
     if(Object.hasOwn(deleted,item.id))throw new Error('Ранее удалённая заправка: '+item.id);
     const existing=known.get(item.id);
-    if(existing && ['date','method','ml','amount','comment'].some(key=>existing[key]!==item[key]))throw new Error('Конфликт заправки '+item.id+'. Импорт отменён.');
+    if(existing && ['date','method','ml','amount','comment'].some(key=>existing[key]!==item[key])){
+      if(!conflict)throw new Error('Конфликт заправки '+item.id+'. Импорт отменён.');
+      const decision=conflict(existing,item,'Заправка');if(decision==='keep')continue;if(decision!=='replace')throw new Error('Импорт отменён.');
+    }
     known.set(item.id,item);
   }
   return [...known.values()];
 }
-function mergeLimits(current,imported) {
+function mergeLimits(current,imported,conflict=null) {
   const limits={...current};
   for(const [month,value] of Object.entries(imported)) {
-    if(Object.hasOwn(limits,month)&&limits[month]!==value)throw new Error('Разные лимиты за '+month+'. Импорт отменён.');
+    if(Object.hasOwn(limits,month)&&limits[month]!==value){
+      if(!conflict)throw new Error('Разные лимиты за '+month+'. Импорт отменён.');
+      const decision=conflict({id:month,limit:limits[month]},{id:month,limit:value},'Лимит, мл');if(decision==='keep')continue;if(decision!=='replace')throw new Error('Импорт отменён.');
+    }
     limits[month]=value;
   }
   return limits;
@@ -400,24 +422,27 @@ function weekColors(date, totals) {
 let pending = null;
 let entries = [];
 let extension=blankExtension();
+let storageReady=false;
 lockedHistory(() => {
   const {history,extra}=prepareStorage();
   // Initial migration is a single extension write; history remains byte-for-byte unchanged.
   localStorage.setItem(extensionKey,JSON.stringify(extra));
-  entries=history; extension=extra;
-}).then(()=>renderCalendar()).catch(error=>{byId('save-status').textContent=describeStorageError(error);});
+  entries=history; extension=extra; storageReady=true;
+}).then(()=>renderCalendar()).catch(error=>{byId('save-status').textContent=describeStorageError(error);byId('first-period').textContent='—';byId('second-period').textContent='—';byId('day-title').textContent='История недоступна. Скачайте данные для восстановления.';byId('export-recovery').hidden=false;});
 dateInput.value = dateKey(new Date());
 let month = dateFromKey(dateInput.value);
 month.setDate(1);
 function calendarAmount(kopecks) {
   const full = money(kopecks).replace(/\s₽$/,'').replace(/\u00a0/g,'\u202f');
-  if (full.length <= 8) return full;
-  const rubles = kopecks / 100n;
+  if (full.length <= 6) return full;
+  const rubles = (kopecks+50n) / 100n;
+  if (rubles<100000n) return rubles.toString();
   return new Intl.NumberFormat('ru-RU', {
     notation:'compact', maximumFractionDigits:1
   }).format(rubles);
 }
 function renderCalendar() {
+  if(!storageReady)return;
   const totals = new Map();
   const tripTotals = new Map();
   for (const entry of entries) {
@@ -448,19 +473,24 @@ function renderCalendar() {
     const color = onDuty && !tripTotals.has(key) ? 'duty-only' : weekColors(date,tripTotals);
     const cell = element('button','','day '+(typeof color === 'string' ? color : ''));
     const heading = element('span',String(day),'day-heading');
-    if (onDuty) heading.append(element('span','📞','duty-icon'));
     cell.append(heading);
     if (typeof color === 'number') cell.style.backgroundColor = 'hsl(' + color + ' 55% 91%)';
     cell.type = 'button';
     cell.setAttribute('aria-pressed',String(key === dateInput.value));
-    if (amount !== undefined) {
-      const display = money(amount);
-      const amountLabel = element('span',calendarAmount(amount),'day-amount');
-      amountLabel.title = display;
-      cell.append(amountLabel);
-      const highlight = {low:'минимум недели',high:'максимум недели'}[color];
-      cell.setAttribute('aria-label',[dateFormat.format(date),display,onDuty ? 'Звонок' : '',highlight].filter(Boolean).join(', '));
-    }
+    const display=amount===undefined?'':money(amount);
+    const amountLabel=element('span',amount===undefined?'':calendarAmount(amount),'day-amount');
+    amountLabel.title=display;cell.append(amountLabel);
+    const dayFuel=extension.fuel.filter(item=>item.date===key);
+    const icons=element('span','','day-icons');
+    const active=[onDuty,...['main','hole','personal'].map(method=>dayFuel.some(item=>item.method===method))];
+    const labels=['Звонок',fuelNames.main,fuelNames.hole,fuelNames.personal];
+    ['☎','О','К','Л'].forEach((symbol,index)=>{
+      const marker=element('span',active[index]?symbol:'','day-icon icon-'+index);
+      marker.setAttribute('aria-hidden','true');if(active[index])marker.title=labels[index];icons.append(marker);
+    });
+    cell.append(icons);
+    const highlight={low:'минимум недели',high:'максимум недели'}[color];
+    cell.setAttribute('aria-label',[dateFormat.format(date),display,...labels.filter((_,index)=>active[index]),highlight].filter(Boolean).join(', '));
     cell.addEventListener('click',() => {
       if (dateInput.value === key) return;
       dateInput.value = key;
@@ -475,16 +505,12 @@ function renderCalendar() {
   const trips = dayEntries.filter(entry => entry.kind !== 'duty');
   const duty = dayEntries.find(entry => entry.kind === 'duty');
   const dateText = dateInput.value ? dateInput.value.slice(8,10)+'.'+dateInput.value.slice(5,7)+'.'+dateInput.value.slice(2,4) : '';
-  const rows = trips.length ? trips : duty ? [null] : [];
-  byId('day-list').replaceChildren(...rows.map((entry,index) => {
-    const hasPhone = Boolean(duty && index === 0);
-    const stops = entry ? entry.stops ?? '—' : '0';
-    const weight = entry ? entry.weightKg?.replace('.',',') ?? '—' : '0';
-    const item = element('li',dateText+' - '+stops+' - '+weight+(hasPhone ? ' 📞' : ''));
-    if (entry) item.append(deleteButton(entry,'Удалить','Удалить этот рейс из истории?'));
-    if (hasPhone) item.append(deleteButton(duty,entry ? 'Удалить звонок' : 'Удалить','Удалить дежурство из истории?'));
-    return item;
-  }));
+  const rows=trips.map(entry=>{
+    const item=element('li',dateText+' - '+(entry.stops??'—')+' - '+(entry.weightKg?.replace('.',',')??'—')+' · '+money(BigInt(entry.net)));
+    item.append(deleteButton(entry,'Удалить','Удалить этот рейс из истории?'));return item;
+  });
+  if(duty){const item=element('li','☎ Звонок · '+money(BigInt(duty.net)));item.append(deleteButton(duty,'Удалить звонок','Удалить дежурство из истории?'));rows.push(item);}
+  byId('day-list').replaceChildren(...rows);
   renderFuelDay();
 }
 function renderReport(prefix,report) {
@@ -501,16 +527,16 @@ function renderReport(prefix,report) {
   if(report.gross===null) box.append(element('small',report.deduction?'Требуется восстановление начислений. Ориентировочно: '+money(report.estimated):'Исторические суммы на руки сохранены. Начисления и налог неизвестны.'));
   if(report.excess>0n) box.append(element('small','Удержания превышают начисления — проверьте данные. Превышение: '+money(report.excess),'warning'));
 }
-let editingFuel=null, fuelSaving=false;
+let editingFuel=null, fuelDraftId=null, fuelSnapshot=null, fuelSaving=false;
 const fuelForm=byId('fuel-form');
 function toggleFuelAmount(){const paid=byId('fuel-method').value!=='main';byId('fuel-amount-label').hidden=!paid;byId('fuel-amount').required=paid;}
 function openFuel(item=null){
-  editingFuel=item?.id ?? null; fuelForm.hidden=false;
+  editingFuel=item?.id ?? null; fuelSnapshot=item?{...item}:null; fuelDraftId=item?.id ?? 'fuel:'+Date.now().toString(36)+Math.random().toString(36).slice(2); fuelForm.hidden=false;
   byId('fuel-date').value=item?.date ?? dateInput.value;
   byId('fuel-method').value=item?.method ?? 'main';
   byId('fuel-litres').value=item?quantityInput(item.ml,3):'';
   byId('fuel-amount').value=item?.amount?quantityInput(item.amount,2):'';
-  byId('fuel-comment').value=item?.comment ?? '';toggleFuelAmount();
+  byId('fuel-comment').value=item?.comment ?? '';toggleFuelAmount();persistFuelDraft();
 }
 function refreshAfterFuel(date){
   extension=readExtension(); entries=getHistory();
@@ -525,7 +551,7 @@ function renderFuelDay(){
     const edit=element('button','Изменить');edit.type='button';edit.addEventListener('click',()=>openFuel(item));
     const remove=element('button','Удалить');remove.type='button';remove.addEventListener('click',async()=>{
       if(!confirm('Удалить эту заправку?'))return;
-      try{await lockedHistory(()=>{const {history,extra}=prepareStorage();extra.fuel=extra.fuel.filter(f=>f.id!==item.id);extra.deleted[item.id]=true;writeState(history,extra);});refreshAfterFuel();byId('fuel-status').textContent='Заправка удалена.';}
+      try{await lockedHistory(()=>{const {history,extra}=prepareStorage();const current=extra.fuel.find(f=>f.id===item.id);if(current && JSON.stringify(current)!==JSON.stringify(item))throw Error('Заправка изменилась в другой вкладке.');extra.fuel=extra.fuel.filter(f=>f.id!==item.id);extra.deleted[item.id]=true;writeState(history,extra);});refreshAfterFuel();byId('fuel-status').textContent='Заправка удалена.';}
       catch(error){byId('fuel-status').textContent=describeStorageError(error);}
     });row.append(edit,remove);return row;
   }));
@@ -533,28 +559,33 @@ function renderFuelDay(){
 function renderFuelMonth(monthKey){
   const {fuel,usage,limit,remaining}=monthlyFuel(extension,monthKey);
   byId('fuel-month-label').textContent=byId('month-label').textContent;
-  if(byId('fuel-limit').dataset?.month!==monthKey){byId('fuel-limit').value=limit===null?'':quantityInput(limit,3);if(byId('fuel-limit').dataset)byId('fuel-limit').dataset.month=monthKey;}
+  const limitInput=byId('fuel-limit');
+  const storedLimit=limit===null?'':quantityInput(limit,3);
+  if(limitInput.dataset?.month!==monthKey || (document.activeElement!==limitInput && limitInput.dataset?.savedValue!==storedLimit)){
+    limitInput.value=storedLimit;
+    if(limitInput.dataset){limitInput.dataset.month=monthKey;limitInput.dataset.savedValue=storedLimit;}
+  }
   byId('fuel-summary').textContent='Использовано '+litres(usage)+' · '+(limit===null?'Лимит не задан':remaining>=0n?'Остаток '+litres(remaining):'Превышение '+litres(-remaining));
   const progress=byId('fuel-progress');progress.hidden=limit===null;progress.value=limit===null?0:limit===0n?(usage>0n?100:0):Number(usage>=limit?100n:usage*100n/limit);
   byId('fuel-warning').textContent=remaining===null?'':remaining<0n?'Лимит превышен.':limit>0n && remaining*10n<limit?'Осталось менее 10% лимита.':'';
   byId('fuel-stats').replaceChildren(...Object.entries(fuelNames).map(([method,name])=>element('li',name+' · '+litres(sumFuel(fuel,method,'ml'))+(method==='main'?'':' · '+money(sumFuel(fuel,method,'amount'))))));
 }
 byId('add-fuel').addEventListener('click',()=>openFuel());
-byId('cancel-fuel').addEventListener('click',()=>{fuelForm.hidden=true;editingFuel=null;});
+byId('cancel-fuel').addEventListener('click',()=>{fuelForm.hidden=true;editingFuel=null;clearDraft('fuel');});
 byId('fuel-method').addEventListener('change',toggleFuelAmount);
 fuelForm.addEventListener('submit',async event=>{
-  event.preventDefault();if(fuelSaving)return;
+  event.preventDefault();if(fuelSaving||fuelForm.hidden)return;
   let item;
-  try{const method=byId('fuel-method').value;item={id:editingFuel ?? 'fuel:'+Date.now().toString(36)+Math.random().toString(36).slice(2),date:byId('fuel-date').value,method,ml:parseQuantity(byId('fuel-litres').value,3),amount:method==='main'?null:parseQuantity(byId('fuel-amount').value,2),comment:byId('fuel-comment').value.trim()};if(!validFuel(item))throw Error('Проверьте дату и данные заправки.');}
+  try{const method=byId('fuel-method').value;item={id:fuelDraftId,date:byId('fuel-date').value,method,ml:parseQuantity(byId('fuel-litres').value,3),amount:method==='main'?null:parseQuantity(byId('fuel-amount').value,2),comment:byId('fuel-comment').value.trim()};if(!validFuel(item))throw Error('Проверьте дату и данные заправки.');}
   catch(error){byId('fuel-status').textContent=error.message;return;}
-  fuelSaving=true;
-  try{await lockedHistory(()=>{const {history,extra}=prepareStorage();const index=extra.fuel.findIndex(f=>f.id===item.id);if(editingFuel && index<0)throw Error('Заправка уже удалена в другой вкладке.');if(index<0)extra.fuel.push(item);else extra.fuel[index]=item;writeState(history,extra);});fuelForm.hidden=true;editingFuel=null;byId('fuel-status').textContent='Заправка сохранена.';refreshAfterFuel(item.date);}
+  const editingId=editingFuel, snapshot=fuelSnapshot; fuelSaving=true;
+  try{await lockedHistory(()=>{const {history,extra}=prepareStorage();const index=extra.fuel.findIndex(f=>f.id===item.id);if(editingId && index<0)throw Error('Заправка уже удалена в другой вкладке.');if(index<0)extra.fuel.push(item);else {const current=extra.fuel[index];const identical=JSON.stringify(current)===JSON.stringify(item);if(!identical && (!snapshot || JSON.stringify(current)!==JSON.stringify(snapshot)))throw Error('Заправка изменилась в другой вкладке. Откройте её заново.');extra.fuel[index]=item;}writeState(history,extra);});fuelForm.hidden=true;editingFuel=null;clearDraft('fuel');byId('fuel-status').textContent='Заправка сохранена.';refreshAfterFuel(item.date);}
   catch(error){byId('fuel-status').textContent=describeStorageError(error);}
   finally{fuelSaving=false;}
 });
 async function saveLimit(clear=false){
   const monthKey=dateKey(month).slice(0,7);
-  try{const value=clear?null:parseQuantity(byId('fuel-limit').value,3,true);await lockedHistory(()=>{const {history,extra}=prepareStorage();if(value===null)delete extra.limits[monthKey];else extra.limits[monthKey]=value;writeState(history,extra);});if(byId('fuel-limit').dataset)delete byId('fuel-limit').dataset.month;refreshAfterFuel();byId('fuel-warning').textContent=byId('fuel-warning').textContent || 'Лимит сохранён.';}
+  try{const limitInput=byId('fuel-limit');const expected=limitInput.dataset?.savedValue;const value=clear?null:parseQuantity(limitInput.value,3,true);await lockedHistory(()=>{const {history,extra}=prepareStorage();const current=Object.hasOwn(extra.limits,monthKey)?quantityInput(extra.limits[monthKey],3):'';if(expected!==undefined&&current!==expected)throw Error('Лимит изменён в другой вкладке. Проверьте новое значение.');if(value===null)delete extra.limits[monthKey];else extra.limits[monthKey]=value;writeState(history,extra);});if(byId('fuel-limit').dataset)delete byId('fuel-limit').dataset.month;refreshAfterFuel();byId('fuel-warning').textContent=byId('fuel-warning').textContent || 'Лимит сохранён.';}
   catch(error){byId('fuel-warning').textContent=describeStorageError(error);}
 }
 byId('limit-form').addEventListener('submit',event=>{event.preventDefault();saveLimit();});
@@ -568,7 +599,7 @@ function deleteButton(entry,label,question) {
       await lockedHistory(() => {
         const updated = getHistory().filter(item => item.id !== entry.id);
         writeHistory(updated);
-        entries = updated;
+        entries = updated; extension=readExtension();
       });
       clearPending();
       renderCalendar();
@@ -612,9 +643,10 @@ byId('save-trip').addEventListener('click',async () => {
       for (const addition of additions) if (addition.kind==='duty') delete extra.deleted[addition.id];
       const updated=mergeHistory(current,additions,extra.deleted);
       if (updated.length !== current.length) writeState(updated,extra);
-      entries = updated;
+      entries = updated; extension=readExtension();
     });
     if (pending === draft) {
+      tripDraftId=null; clearDraft('trip');
       showCalculation(draft.values,draft.dutyOnly,addedDuty);
       clearPending();
       byId('save-status').textContent = draft.wantsDuty && !addedDuty
@@ -629,8 +661,8 @@ byId('save-trip').addEventListener('click',async () => {
 });
 window.addEventListener('storage',event => {
   if ([storageKey,extensionKey,journalKey,null].includes(event.key)) {
-    try { entries=getHistory(); extension=readExtension(); renderCalendar(); }
-    catch(error) { byId('save-status').textContent=describeStorageError(error); }
+    lockedHistory(()=>{const state=prepareStorage();entries=state.history;extension=state.extra;storageReady=true;}).then(renderCalendar)
+      .catch(error=>{byId('save-status').textContent=describeStorageError(error);});
   }
 });
 const backupStatus = byId('backup-status');
@@ -642,11 +674,13 @@ function validBackupEntry(entry) {
     typeof entry.net === 'string' && /^\d{1,50}$/.test(entry.net) &&
     typeof entry.district === 'string' && typeof entry.route === 'string' &&
     (entry.kind === undefined || entry.kind === 'duty') &&
-    (entry.kind === 'duty' ? entry.net === String(dutyNet) && entry.id === 'duty:'+entry.date : !entry.id.startsWith('duty:') && !entry.id.startsWith('fuel:')) &&
+    (entry.kind === 'duty' ? entry.net === String(dutyNet) && entry.id === 'duty:'+entry.date && (entry.gross===undefined||entry.gross===String(dutyGross)) : !entry.id.startsWith('duty:') && !entry.id.startsWith('fuel:')) &&
     (entry.gross === undefined || typeof entry.gross === 'string' && /^\d{1,50}$/.test(entry.gross)) &&
     (entry.tax === undefined || typeof entry.tax === 'string' && /^\d{1,50}$/.test(entry.tax)) &&
     ((entry.gross === undefined && entry.tax === undefined) || (entry.gross !== undefined && entry.tax !== undefined && BigInt(entry.gross)-BigInt(entry.tax)===BigInt(entry.net))) &&
     (entry.rate === undefined || typeof entry.rate==='string' && /^\d+(?:\.\d{1,2})?$/.test(entry.rate)) &&
+    (entry.driver === undefined || typeof entry.driver === 'string') &&
+    (entry.calculationVersion === undefined || typeof entry.calculationVersion === 'string') &&
     (entry.stops === undefined || typeof entry.stops === 'string' && /^\d+$/.test(entry.stops)) &&
     (entry.weightKg === undefined || typeof entry.weightKg === 'string' && /^(?:\d+(?:\.\d+)?|\.\d+)$/.test(entry.weightKg));
 }
@@ -691,7 +725,9 @@ function readBackup(text) {
   }
   if (![storageKey,fullFormat].includes(backup.format) || !Array.isArray(backup.entries)) throw new Error('Неизвестный формат резервной копии.');
   const history=parseHistory(JSON.stringify(backup.entries));
+  if(backup.format===fullFormat && backup.calculationVersion!=='1.3')throw new Error('Неизвестная версия расчёта.');
   const extra=backup.format===fullFormat ? validateExtension(backup.extension) : blankExtension();
+  if(backup.format===fullFormat){const ids=new Set(history.map(item=>item.id));if(extra.knownIds.length!==ids.size||extra.knownIds.some(id=>!ids.has(id)))throw new Error('В копии не совпадают идентификаторы истории.');if(history.some(item=>Object.hasOwn(extra.deleted,item.id))||extra.fuel.some(item=>Object.hasOwn(extra.deleted,item.id)))throw new Error('В копии есть одновременно удалённая и активная операция.');}
   return {history,extra};
 }
 function mergeHistory(current, imported, deleted={}, conflict=null) {
@@ -718,14 +754,15 @@ function serializeBackup(entries,extra=readExtension()) {
   return JSON.stringify({format:fullFormat,calculationVersion:'1.3',entries,extension:extra},null,2).replace(/[\u007f-\uffff]/g,
     character => String.fromCharCode(92) + 'u' + character.charCodeAt(0).toString(16).padStart(4,'0'));
 }
-function mergeExtension(current, imported) {
+function mergeExtension(current, imported,conflict=null) {
   if (current.legacyProfile && imported.legacyProfile && current.legacyProfile!==imported.legacyProfile) throw new Error('Копия другого водителя.');
   if (Object.keys(imported.deleted).some(id=>current.knownIds.includes(id))) throw new Error('Копия содержит удаление текущей записи. Разрешите конфликт вручную.');
   const deleted={...current.deleted,...imported.deleted};
   if (current.fuel.some(item=>Object.hasOwn(imported.deleted,item.id))) throw new Error('Копия содержит удаление текущей заправки.');
-  const merged={...current,legacyProfile:current.legacyProfile ?? imported.legacyProfile,deleted};
-  merged.fuel=mergeFuel(current.fuel,imported.fuel,deleted);
-  merged.limits=mergeLimits(current.limits,imported.limits);
+  const empty=current.knownIds.length===0 && current.fuel.length===0 && Object.keys(current.limits).length===0 && Object.keys(current.deleted).length===0;
+  const merged={...current,legacyProfile:current.legacyProfile ?? imported.legacyProfile,profileId:empty?(imported.profileId??current.profileId):current.profileId,deleted};
+  merged.fuel=mergeFuel(current.fuel,imported.fuel,deleted,conflict);
+  merged.limits=mergeLimits(current.limits,imported.limits,conflict);
   return merged;
 }
 function isAppleMobile() {
@@ -771,6 +808,10 @@ byId('export-history').addEventListener('click',async () => {
       : 'Файл истории подготовлен.';
   } catch { backupStatus.textContent = 'Не удалось экспортировать историю.'; }
 });
+byId('export-recovery').addEventListener('click',()=>{
+  try{const raw={format:'oplata-reysa.recovery.v1',history:localStorage.getItem(storageKey),extension:localStorage.getItem(extensionKey),journal:localStorage.getItem(journalKey),original:localStorage.getItem(originalKey)};downloadBackup(JSON.stringify(raw,null,2),'reysy-recovery.json');}
+  catch(error){backupStatus.textContent=describeStorageError(error);}
+});
 byId('export-original').addEventListener('click',()=>{
   try { const original=JSON.parse(localStorage.getItem(originalKey)); downloadBackup(original.history ?? '[]','reysy-original.json'); }
   catch(error) { backupStatus.textContent=describeStorageError(error); }
@@ -796,12 +837,20 @@ historyFile.addEventListener('change',async () => {
     let added = 0;
     await lockedHistory(() => {
       const {history:current,extra}=prepareStorage();
-      const extension=mergeExtension(extra,imported.extra);
-      const merged=mergeHistory(current,imported.history,extension.deleted,(existing,incoming,key)=>{
+      const resolveConflict=(existing,incoming,key)=>{
         const label='Конфликт ID '+existing.id+' ('+key+').\nТекущая запись: '+JSON.stringify(existing)+'\nИз файла: '+JSON.stringify(incoming);
         if(confirm(label+'\nЗаменить запись версией из файла?'))return 'replace';
         return confirm('Оставить текущую запись и продолжить импорт?')?'keep':null;
-      });
+      };
+      const currentOwners=new Set(current.map(entry=>entry.driver).filter(Boolean));
+      const importedOwners=new Set(imported.history.map(entry=>entry.driver).filter(Boolean));
+      if(extra.legacyProfile)currentOwners.add(extra.legacyProfile);
+      if(imported.extra.legacyProfile)importedOwners.add(imported.extra.legacyProfile);
+      const differentNames=currentOwners.size&&importedOwners.size&&![...currentOwners].some(name=>importedOwners.has(name));
+      const differentProfile=(current.length||extra.fuel.length||Object.keys(extra.limits).length)&&imported.extra.profileId&&extra.profileId!==imported.extra.profileId;
+      if((differentNames||differentProfile)&&!confirm('В копии другой профиль. Объединять можно только историю одного водителя. Подтверждаете, что это ваши записи?'))throw new Error('Импорт отменён.');
+      const extension=mergeExtension(extra,imported.extra,resolveConflict);
+      const merged=mergeHistory(current,imported.history,extension.deleted,resolveConflict);
       added=merged.length-current.length;
       writeState(merged,extension);
       entries=merged; extension=readExtension();
@@ -811,5 +860,33 @@ historyFile.addEventListener('change',async () => {
     backupStatus.textContent = added ? 'Добавлено рейсов: ' + added + '.' : 'В файле нет новых рейсов.';
   } catch(error) { backupStatus.textContent=describeStorageError(error); }
 });
+// Keep unsaved input in this tab across backgrounding, reload and browser navigation.
+const draftPrefix='oplata-reysa.draft.v1.';
+function draftMessage(message){const status=byId('draft-status');status.hidden=false;status.textContent=message;}
+function saveDraft(kind,value){
+  if(typeof sessionStorage==='undefined')return;
+  try{sessionStorage.setItem(draftPrefix+kind,JSON.stringify(value));}
+  catch{draftMessage('Не удалось сохранить черновик. Завершите ввод перед закрытием страницы.');}
+}
+function clearDraft(kind){try{if(typeof sessionStorage!=='undefined')sessionStorage.removeItem(draftPrefix+kind);}catch{}}
+function readDraft(kind){try{return typeof sessionStorage==='undefined'?null:JSON.parse(sessionStorage.getItem(draftPrefix+kind)??'null');}catch{return null;}}
+function persistTripDraft(){saveDraft('trip',{district:district.value,route:route.value,values:fields.map(field=>field.value),date:dateInput.value,duty:dutyInput.checked,automaticRate,id:tripDraftId});}
+function persistFuelDraft(){saveDraft('fuel',{id:fuelDraftId,editing:editingFuel,snapshot:fuelSnapshot,date:byId('fuel-date').value,method:byId('fuel-method').value,litres:byId('fuel-litres').value,amount:byId('fuel-amount').value,comment:byId('fuel-comment').value});}
+function restoreDrafts(){
+  const trip=readDraft('trip');
+  if(trip && Array.isArray(trip.values) && trip.values.length===3 && trip.values.every(value=>typeof value==='string') && typeof trip.district==='string'){
+    let alreadySaved=false;
+    try{alreadySaved=Boolean(trip.id&&getHistory().some(entry=>entry.id===trip.id));}catch{}
+    if(alreadySaved)clearDraft('trip');
+    else{district.value=trip.district;updateRoutes();route.value=trip.route;fields.forEach((field,index)=>{field.value=trip.values[index]});dutyInput.checked=Boolean(trip.duty);automaticRate=Boolean(trip.automaticRate);tripDraftId=typeof trip.id==='string'?trip.id:null;if(validDate(trip.date)){dateInput.value=trip.date;month=dateFromKey(trip.date);month.setDate(1);}updateRequiredFields();draftMessage('Восстановлен незавершённый ввод рейса.');}
+  }
+  const fuel=readDraft('fuel');
+  if(fuel && typeof fuel.id==='string' && fuel.id.startsWith('fuel:') && Object.hasOwn(fuelNames,fuel.method)){
+    fuelDraftId=fuel.id;editingFuel=fuel.editing;fuelSnapshot=fuel.snapshot;fuelForm.hidden=false;byId('fuel-date').value=fuel.date;byId('fuel-method').value=fuel.method;byId('fuel-litres').value=fuel.litres;byId('fuel-amount').value=fuel.amount;byId('fuel-comment').value=fuel.comment;toggleFuelAmount();byId('fuel-status').textContent='Восстановлен незавершённый ввод заправки.';
+  }
+}
+restoreDrafts();
+form.addEventListener('input',persistTripDraft);form.addEventListener('change',persistTripDraft);
+fuelForm.addEventListener('input',persistFuelDraft);fuelForm.addEventListener('change',persistFuelDraft);
 renderCalendar();
 </script></body></html>
