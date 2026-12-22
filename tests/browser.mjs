@@ -33,6 +33,13 @@ try {
  assert.equal(await evaluate('document.querySelector("#first-period").textContent.includes("2")'),true);
  await send('Emulation.setDeviceMetricsOverride',{width:320,height:780,deviceScaleFactor:1,mobile:true});
  assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true);
+ // The help guide is closed initially and fits a narrow mobile viewport when opened.
+ assert.equal(await evaluate('byId("usage-guide").open'),false);
+ await evaluate('byId("usage-guide").querySelector("summary").click()');
+ assert.ok(await evaluate('byId("usage-guide").open&&byId("usage-guide").querySelectorAll("li").length===8'));
+ assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true,'expanded help overflow');
+ await evaluate('byId("usage-guide").querySelector("summary").click()');
+ assert.equal(await evaluate('byId("usage-guide").open'),false);
 
  const fill=async(id,value)=>evaluate('document.getElementById('+JSON.stringify(id)+').value='+JSON.stringify(value)+';document.getElementById('+JSON.stringify(id)+').dispatchEvent(new Event("input",{bubbles:true}));');
  const click=async(id)=>{if(id==='save-trip')await sleep(150);await evaluate('document.getElementById('+JSON.stringify(id)+').click()');await sleep(120)};

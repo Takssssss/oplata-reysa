@@ -38,6 +38,16 @@ try {
   const errors=[];
   const newPage=async route=>{const page=await context.newPage();page.on('pageerror',error=>errors.push(error.message));page.on('dialog',dialog=>dialog.accept());await page.goto(origin+route);return page;};
   const page=await newPage('/');
+  const help=page.locator('#usage-guide');
+  assert.equal(await help.evaluate(node=>node.open),false);
+  await page.setViewportSize({width:320,height:844});
+  await help.locator('summary').click();
+  assert.equal(await help.evaluate(node=>node.open),true);
+  assert.equal(await help.locator('li').count(),8);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  await help.locator('summary').click();
+  assert.equal(await help.evaluate(node=>node.open),false);
+  console.log('PASS WebKit collapsed help, mobile layout and disclosure');
   await page.locator('#history-file').setInputFiles(fileInput);
   await page.waitForFunction(()=>backupStatus.textContent.startsWith('Импорт завершён'));
   const history=await page.evaluate(()=>getHistory());
