@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pdK1pDvBuRHn/tfiuuoejAdkWI/O9kvQloH44wBnJqc='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#103b77"><title>Калькулятор оплаты рейса 1.3</title>
+<html lang="ru"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7Kt3iciPIkr0JmNVf9ar6lXc9RODVXXilGHJnbqNv0Q='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#103b77"><title>Калькулятор оплаты рейса 1.3</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#eaf0f3;color:#122739;font:1rem system-ui,sans-serif}main{max-width:34rem;margin:auto;padding:1.5rem 1rem 2rem}h1{font-size:clamp(1.7rem,6vw,2.4rem);line-height:1.1;margin:.25rem 0 1.25rem}form{background:white;border-radius:1.25rem;padding:1rem;display:grid;gap:1rem;box-shadow:0 6px 24px #12273913}.row{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}.row label{min-width:0}label{display:grid;gap:.35rem;font-weight:650}input,select,button{font:inherit;width:100%;min-height:3rem;border-radius:.65rem}input,select{border:1px solid #8b9ca8;padding:.55rem .65rem;background:#fff;color:inherit}select{appearance:none;padding-right:1.6rem;background:linear-gradient(45deg,transparent 50%,#425765 50%) right .82rem center/5px 5px no-repeat,linear-gradient(135deg,#425765 50%,transparent 50%) right .52rem center/5px 5px no-repeat}button{border:0;background:#087657;color:white;font-weight:750;cursor:pointer}section{margin-top:1rem;background:#122739;color:white;border-radius:1.25rem;padding:1rem 1.15rem}output{display:block;font-size:clamp(1.8rem,8vw,2.6rem);font-weight:750;overflow-wrap:anywhere}dl{margin:.75rem 0 0}dl div{display:flex;justify-content:space-between;gap:.75rem;padding:.4rem 0;border-top:1px solid #ffffff36}dd{margin:0;text-align:right}small{font-size:.875rem;color:#425765;font-weight:400}[hidden]{display:none}
 
@@ -561,7 +561,7 @@ function renderCalendar() {
   renderFuelDay();
 }
 function renderReport(prefix,report) {
-  const amount=report.net===null?'Требуется сверка':money(report.net)+(report.gross===null?' *':'');
+  const amount=report.net===null?'≈ '+money(report.estimated):money(report.net)+(report.gross===null?' *':'');
   byId(prefix+'-period').textContent=amount;
   const title=prefix==='first'?'1–15':byId('second-period-label').textContent;
   const box=byId(prefix+'-report');
@@ -571,7 +571,7 @@ function renderReport(prefix,report) {
     [report.deduction===0n?'Налог по сохранённым выплатам':'НДФЛ 13%',report.tax===null?'—':money(report.tax)],
     ['Ожидаемо на руки',amount]
   ].map(([label,value])=>{const line=element('div','');line.append(element('span',label),element('strong',value));return line;}));
-  if(report.gross===null) box.append(element('small',report.deduction?'Требуется восстановление начислений. Ориентировочно: '+money(report.estimated):'Исторические суммы на руки сохранены. Начисления и налог неизвестны.'));
+  if(report.gross===null) box.append(element('small',report.deduction?'Требуется восстановление начислений. Сумма приблизительная.':'Исторические суммы на руки сохранены. Начисления и налог неизвестны.'));
   if(report.reference){const delta=report.reference.net-report.net;box.append(element('small','Расчёт по общей базе 13%: '+money(report.reference.net)+' (налог '+money(report.reference.tax)+'). Разница: '+(delta<0n?'−':'+')+money(delta<0n?-delta:delta)+'. Основной итог — сохранённые выплаты.'));}
   if(report.savedBeforeDeduction!==undefined)box.append(element('small','Сохранённые выплаты до удержаний: '+money(report.savedBeforeDeduction)+'. Итог с удержанием рассчитан по общей базе.'));
   if(report.excess>0n) box.append(element('small','Удержания превышают начисления — проверьте данные. Превышение: '+money(report.excess),'warning'));

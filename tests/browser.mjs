@@ -128,9 +128,15 @@ try {
    assert.ok(await evaluate('backupStatus.textContent.startsWith("Импорт завершён")',freshSession));
    assert.ok(await evaluate('document.querySelector("#fuel-summary").textContent.includes("Остаток 79,875 л")',freshSession));
    assert.ok(await evaluate('document.querySelector("#fuel-list").textContent.includes("Карта с дыркой")',freshSession));
-   const expected=page==='/index'?'Требуется сверка':'sum';
-   if(expected==='sum')assert.equal(await evaluate('byId("second-period").textContent===money(sum(entries.filter(e=>e.date>="2026-12-16"&&e.date<"2027-01-01")))',freshSession),true);
-   else assert.equal(await evaluate('byId("second-period").textContent',freshSession),expected);
+   if(page==='/rollback')assert.equal(await evaluate('byId("second-period").textContent===money(sum(entries.filter(e=>e.date>="2026-12-16"&&e.date<"2027-01-01")))',freshSession),true);
+   else {
+     const saved=originalBackup.entries.filter(e=>e.date>='2026-12-16'&&e.date<'2027-01-01').reduce((total,e)=>total+BigInt(e.net),0n);
+     const deduction=originalBackup.extension.fuel.filter(f=>f.method==='hole'&&f.date>='2026-12-16'&&f.date<'2027-01-01').reduce((total,f)=>total+BigInt(f.amount),0n);
+     const estimate=saved-(deduction*87n+50n)/100n;
+     const expected='≈ '+await evaluate('money('+String(estimate>0n?estimate:0n)+'n)',freshSession);
+     assert.equal(await evaluate('byId("second-period").textContent',freshSession),expected);
+     assert.ok(await evaluate('byId("second-report").textContent.includes(byId("second-period").textContent)&&byId("second-report").textContent.includes("Требуется восстановление начислений")',freshSession));
+   }
    await evaluate('window.immediateExport=null;downloadBackup=contents=>{window.immediateExport=contents};byId("export-history").click()',freshSession);await sleep(150);
    const exported=JSON.parse(await evaluate('window.immediateExport',freshSession));assert.deepEqual(exported.entries,originalBackup.entries);assert.deepEqual(exported.extension.fuel,originalBackup.extension.fuel);assert.deepEqual(exported.extension.limits,originalBackup.extension.limits);
    await importFile(full,freshSession);assert.equal(await evaluate('getHistory().length',freshSession),7);assert.equal(await evaluate('extension.fuel.length',freshSession),3);assert.ok(await evaluate('backupStatus.textContent.startsWith("Импорт завершён")',freshSession));
