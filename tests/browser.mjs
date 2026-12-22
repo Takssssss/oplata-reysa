@@ -114,11 +114,45 @@ try {
  await evaluate('window.capturedBackup=null;downloadBackup=(contents,name)=>{window.capturedBackup={contents,name}}');await click('export-history');
  const full=await evaluate('window.capturedBackup.contents');const originalBackup=JSON.parse(full);assert.equal(originalBackup.entries.length,7);assert.equal(originalBackup.extension.fuel.length,3);
  const importFile=async(contents,sessionId)=>{await evaluate('(()=>{const transfer=new DataTransfer();transfer.items.add(new File(['+JSON.stringify(contents)+'],"test.json",{type:"application/json"}));const input=document.querySelector("#history-file");input.files=transfer.files;input.dispatchEvent(new Event("change"))})()',sessionId);await sleep(250)};
- freshServer=http.createServer(server.listeners('request')[0]);await new Promise(r=>freshServer.listen(0,'127.0.0.1',r));const fresh=await send('Target.createTarget',{url:'http://127.0.0.1:'+freshServer.address().port+'/index'});const freshSession=(await send('Target.attachToTarget',{targetId:fresh.targetId,flatten:true})).sessionId;await send('Runtime.enable',{},freshSession);await sleep(400);
- assert.equal(await evaluate('getHistory().length',freshSession),0);await importFile(full,freshSession);assert.equal(await evaluate('getHistory().length',freshSession),7);assert.equal(await evaluate('readExtension().fuel.length',freshSession),3);await importFile(full,freshSession);assert.equal(await evaluate('getHistory().length',freshSession),7);
+ for(const page of ['/index','/rollback']){
+   freshServer=http.createServer(server.listeners('request')[0]);await new Promise(r=>freshServer.listen(0,'127.0.0.1',r));
+   const fresh=await send('Target.createTarget',{url:'http://127.0.0.1:'+freshServer.address().port+page});
+   const freshSession=(await send('Target.attachToTarget',{targetId:fresh.targetId,flatten:true})).sessionId;
+   await send('Runtime.enable',{},freshSession);await send('Page.enable',{},freshSession);await sleep(400);
+   assert.equal(await evaluate('getHistory().length',freshSession),0);
+   await evaluate('dateInput.value="2026-12-16";dateInput.dispatchEvent(new Event("change"))',freshSession);
+   await importFile(full,freshSession);
+   assert.equal(await evaluate('getHistory().length',freshSession),7);
+   assert.equal(await evaluate('extension.fuel.length',freshSession),3);
+   assert.equal(await evaluate('extension.limits["2026-12"]',freshSession),'100000');
+   assert.ok(await evaluate('backupStatus.textContent.startsWith("Импорт завершён")',freshSession));
+   assert.ok(await evaluate('document.querySelector("#fuel-summary").textContent.includes("Остаток 79,875 л")',freshSession));
+   assert.ok(await evaluate('document.querySelector("#fuel-list").textContent.includes("Карта с дыркой")',freshSession));
+   const expected=page==='/index'?'Требуется сверка':'sum';
+   if(expected==='sum')assert.equal(await evaluate('byId("second-period").textContent===money(sum(entries.filter(e=>e.date>="2026-12-16"&&e.date<"2027-01-01")))',freshSession),true);
+   else assert.equal(await evaluate('byId("second-period").textContent',freshSession),expected);
+   await evaluate('window.immediateExport=null;downloadBackup=contents=>{window.immediateExport=contents};byId("export-history").click()',freshSession);await sleep(150);
+   const exported=JSON.parse(await evaluate('window.immediateExport',freshSession));assert.deepEqual(exported.entries,originalBackup.entries);assert.deepEqual(exported.extension.fuel,originalBackup.extension.fuel);assert.deepEqual(exported.extension.limits,originalBackup.extension.limits);
+   await importFile(full,freshSession);assert.equal(await evaluate('getHistory().length',freshSession),7);assert.equal(await evaluate('extension.fuel.length',freshSession),3);assert.ok(await evaluate('backupStatus.textContent.startsWith("Импорт завершён")',freshSession));
+   // A rendering failure after a confirmed write must report the committed import accurately.
+   await evaluate('window.savedRender=renderCalendar;renderCalendar=()=>{throw Error("synthetic render failure")}',freshSession);
+   await importFile(full,freshSession);assert.ok(await evaluate('backupStatus.textContent.startsWith("Импорт сохранён")',freshSession));
+   await evaluate('renderCalendar=window.savedRender;renderCalendar()',freshSession);
+   if(page==='/index'){
+     await evaluate('byId("clear-limit").click()',freshSession);await sleep(200);
+     assert.equal(await evaluate('readExtension().deletedLimits["2026-12"]',freshSession),true);
+     dialogAnswers.push(false,true);await importFile(full,freshSession);
+     assert.equal(await evaluate('Object.hasOwn(readExtension().limits,"2026-12")',freshSession),false);
+     assert.equal(await evaluate('readExtension().deletedLimits["2026-12"]',freshSession),true);
+     dialogAnswers.push(true);await importFile(full,freshSession);
+     assert.equal(await evaluate('readExtension().limits["2026-12"]',freshSession),'100000');
+     assert.equal(await evaluate('Object.hasOwn(readExtension().deletedLimits,"2026-12")',freshSession),false);
+   }
+   await send('Target.closeTarget',{targetId:fresh.targetId});freshServer.closeAllConnections();freshServer.close();
+ }
+ console.log('PASS independent review P0-1: import success, immediate data/period/limit, immediate export and retry on both pages; display-only failure distinguished; deleted limit import choices');
  const conflict=structuredClone(originalBackup);conflict.entries.find(e=>e.id==='one').net='1';dialogAnswers.push(false,true);await importFile(JSON.stringify(conflict));assert.equal(await evaluate('getHistory().find(e=>e.id==="one").net'),'278400');
  dialogAnswers.push(true);await importFile(JSON.stringify(conflict));assert.equal(await evaluate('getHistory().find(e=>e.id==="one").net'),'1');
- await send('Target.closeTarget',{targetId:fresh.targetId});freshServer.closeAllConnections();freshServer.close();
  await send('Network.enable');await send('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});
  assert.equal(await evaluate('calculation(["2050","1000","10"],false,false).net.toString()'),'278400');
  await evaluate('lockedHistory(()=>writeHistory([...getHistory(),{id:"offline-test",date:"2026-12-20",net:"1",district:"test",route:"test"}]))');assert.equal(await evaluate('getHistory().some(e=>e.id==="offline-test")'),true);
@@ -138,6 +172,40 @@ try {
  await evaluate('lockedHistory(()=>writeHistory([...getHistory(),{id:"long-amount",date:"2027-01-01",net:"12345678901234",district:"test",route:"test"}]))');await evaluate('entries=getHistory();renderCalendar()');
  assert.equal(await evaluate('document.querySelector(".day[aria-pressed=true] .day-amount").title===money(12345678901234n)'),true);assert.equal(await evaluate('document.querySelector("#day-title").textContent.includes(money(12345678901234n))'),true);
  console.log('PASS Edge independent duty, manual rate history, separate monthly limits, long exact amounts');
+
+ // Duplicate one unfinished draft into another real tab, save/delete there, reload the stale tab and retry from both pages.
+ await navigate('/index');await evaluate('dateInput.value="2027-01-02";dateInput.dispatchEvent(new Event("change"))');await click('add-fuel');await fill('fuel-litres','12,5');
+ const staleDraft=await evaluate('sessionStorage.getItem(draftPrefix+"fuel")');const staleId=JSON.parse(staleDraft).id;
+ const second=await send('Target.createTarget',{url:origin+'/index'});const staleSession=(await send('Target.attachToTarget',{targetId:second.targetId,flatten:true})).sessionId;
+ await send('Runtime.enable',{},staleSession);await send('Page.enable',{},staleSession);await sleep(300);
+ await evaluate('sessionStorage.setItem(draftPrefix+"fuel",'+JSON.stringify(staleDraft)+')',staleSession);
+ await send('Page.navigate',{url:origin+'/index'},staleSession);await sleep(350);
+ await evaluate('byId("fuel-form").requestSubmit()',staleSession);await sleep(200);
+ assert.equal(await evaluate('readExtension().fuel.some(f=>f.id==='+JSON.stringify(staleId)+')',staleSession),true);
+ acceptDialogs=true;await evaluate('byId("fuel-list").querySelector("li button:nth-of-type(2)").click()',staleSession);await sleep(200);
+ assert.equal(await evaluate('readExtension().deleted['+JSON.stringify(staleId)+']',staleSession),true);
+ for(const page of ['/index','/rollback']){
+   await navigate(page);assert.equal(await evaluate('fuelDraftId'),staleId);assert.equal(await evaluate('fuelForm.hidden'),false);
+   await evaluate('fuelForm.requestSubmit()');await sleep(150);
+   assert.ok(await evaluate('byId("fuel-status").textContent.includes("удалённой заправке")'));
+   assert.equal(await evaluate('readExtension().fuel.some(f=>f.id==='+JSON.stringify(staleId)+')'),false);
+   assert.equal(await evaluate('readExtension().deleted['+JSON.stringify(staleId)+']'),true);
+   assert.equal(await evaluate('readBackup(serializeBackup(getHistory())).extra.deleted['+JSON.stringify(staleId)+']'),true);
+ }
+
+ await navigate('/index');await click('cancel-fuel');await click('add-fuel');await fill('fuel-litres','12,5');const explicitNewId=await evaluate('fuelDraftId');assert.notEqual(explicitNewId,staleId);await evaluate('fuelForm.requestSubmit()');await sleep(150);
+ assert.equal(await evaluate('readExtension().fuel.some(f=>f.id==='+JSON.stringify(explicitNewId)+')'),true);assert.equal(await evaluate('readExtension().deleted['+JSON.stringify(staleId)+']'),true);
+ await send('Target.closeTarget',{targetId:second.targetId});
+ console.log('PASS independent review P0-2: real two tabs, confirmed delete, reload stale draft on index and rollback, own backup round-trip');
+
+ // Historical net remains the principal amount; alternative aggregate calculation is visibly labelled.
+ await navigate('/index');await evaluate('lockedHistory(()=>writeHistory([...getHistory(),{id:"historical-88",date:"2027-02-01",net:"8800",gross:"10000",tax:"1200",district:"test",route:"test"},{id:"penny-a",date:"2027-02-16",net:"3",gross:"4",tax:"1",district:"test",route:"test"},{id:"penny-b",date:"2027-02-16",net:"3",gross:"4",tax:"1",district:"test",route:"test"}]))');
+ await evaluate('entries=getHistory();dateInput.value="2027-02-01";dateInput.dispatchEvent(new Event("change"))');
+ assert.equal(await evaluate('byId("first-period").textContent'),await evaluate('money(8800n)'));
+ assert.equal(await evaluate('byId("second-period").textContent'),await evaluate('money(6n)'));
+ assert.ok(await evaluate('byId("first-report").textContent.includes(money(8700n)) && byId("first-report").textContent.includes("Разница")'));
+ assert.ok(await evaluate('byId("second-report").textContent.includes(money(7n)) && byId("second-report").textContent.includes("Основной итог")'));
+ console.log('PASS independent review P0-3: actual calendar preserves 88 rubles/6 kopecks and separately displays 87 rubles/7 kopecks');
  assert.deepEqual(errors,[]);
  console.log('PASS Edge headless: baseline CSP, migration on same origin, calculation, calendar, 320px');
 } finally {socket?.close();browser.kill();freshServer?.closeAllConnections();freshServer?.close();server.closeAllConnections();server.close();await sleep(500);if(path.dirname(profile)===os.tmpdir()&&path.basename(profile).startsWith("reys-test-"))await rm(profile,{recursive:true,force:true}).catch(()=>{});}

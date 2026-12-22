@@ -28,5 +28,12 @@ assert.equal(a.value('mergeFuel(fuels,[{...fuels[0],id:"fuel:other"}],{}).length
 assert.throws(()=>a.run('mergeFuel(fuels,[{...fuels[0],ml:"1"}],{})'));
 assert.throws(()=>a.run('mergeFuel([],fuels,{"fuel:a":true})'));
 const backup=a.run('serializeBackup(getHistory())');const b=harness();b.ctx.backup=backup;b.run('const data=readBackup(backup);writeState(data.history,data.extra)');assert.deepEqual(b.value('getHistory()'),a.value('getHistory()'));assert.deepEqual(b.value('readExtension()'),a.value('readExtension()'));
-a.ctx.penny=[trip('p1','2026-12-15','4','3','1'),trip('p2','2026-12-15','4','3','1')];assert.equal(a.value('periodReport(penny,[],"2026-12-01","2026-12-16").net'),'7');assert.equal(a.value('sum(penny)'),'6');
+a.ctx.penny=[trip('p1','2026-12-15','4','3','1'),trip('p2','2026-12-15','4','3','1')];assert.equal(a.value('periodReport(penny,[],"2026-12-01","2026-12-16").net'),'6');assert.equal(a.value('periodReport(penny,[],"2026-12-01","2026-12-16").reference.net'),'7');assert.equal(a.value('sum(penny)'),'6');
 console.log('PASS finances and fuel: rates, two periods, tax, mixed history, precision, limits, moves, dedup and full backup');
+
+a.ctx.historical=[trip('legacy-gross','2026-12-15','10000','8800','1200')];
+assert.deepEqual(a.value('periodReport(historical,[],"2026-12-01","2026-12-16")'),{gross:'10000',tax:'1200',deduction:'0',net:'8800',estimated:null,excess:'0',reference:{net:'8700',tax:'1300'}});
+a.ctx.red=[fuel('historical-red','2026-12-15','hole','1000','1000')];
+assert.equal(a.value('periodReport(historical,red,"2026-12-01","2026-12-16").net'),'7830');
+assert.equal(a.value('periodReport(historical,red,"2026-12-01","2026-12-16").savedBeforeDeduction'),'8800');
+console.log('PASS saved net versus separately displayed aggregate calculation');

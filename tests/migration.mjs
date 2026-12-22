@@ -23,3 +23,18 @@ const crash=harness({[key]:JSON.stringify([row('a')])});crash.ctx.incoming=row('
 const quota=harness({[key]:JSON.stringify([row('q')])});quota.ctx.incoming=row('r');quota.fail(journal);assert.throws(()=>quota.run('writeHistory([...getHistory(),incoming])'));assert.equal(quota.value('getHistory().length'),1);
 const rollback=harness({[key]:raw,[ext]:a.map.get(ext)});rollback.map.set(key,JSON.stringify([...rows,row('rollback')]));assert.equal(rollback.value('prepareStorage().history.length'),501);
 console.log('PASS migration: 500 rows, originals, invalid input, conflicts, deletion, round trip, rollback, recovery and quota');
+const guard=harness({[key]:JSON.stringify([row('safe')])});
+const originalGuard=guard.map.get(key);const originalExt=guard.map.get(ext);
+guard.ctx.stale={id:'fuel:stale',date:'2026-12-15',method:'main',ml:'12500',amount:null,comment:''};
+assert.throws(()=>guard.run('writeState(getHistory(),{...blankExtension(),fuel:[stale],deleted:{"fuel:stale":true}})'),/удалённая и активная/);
+assert.throws(()=>guard.run('writeState(getHistory(),{...blankExtension(),deleted:{safe:true}})'),/удалённая и активная/);
+assert.throws(()=>guard.run('writeState(getHistory(),{...blankExtension(),limits:{"2026-12":"1000"},deletedLimits:{"2026-12":true}})'),/удалённая и активная/);
+assert.equal(guard.map.get(key),originalGuard);assert.equal(guard.map.get(ext),originalExt);assert.equal(guard.map.has(journal),false);
+assert.throws(()=>guard.run('mergeExtension({...blankExtension(),deletedLimits:{"2026-12":true}},{...blankExtension(),limits:{"2026-12":"100000"}})'),/удалённый лимит/);
+assert.equal(guard.value('mergeExtension({...blankExtension(),deletedLimits:{"2026-12":true}},{...blankExtension(),limits:{"2026-12":"100000"}},()=>"keep").deletedLimits["2026-12"]'),true);
+assert.equal(guard.value('mergeExtension({...blankExtension(),deletedLimits:{"2026-12":true}},{...blankExtension(),limits:{"2026-12":"100000"}},()=>"replace").limits["2026-12"]'),'100000');
+assert.equal(guard.value('mergeExtension({...blankExtension(),limits:{"2026-12":"100000"}},{...blankExtension(),deletedLimits:{"2026-12":true}},()=>"keep").limits["2026-12"]'),'100000');
+assert.equal(guard.value('mergeExtension({...blankExtension(),limits:{"2026-12":"100000"}},{...blankExtension(),deletedLimits:{"2026-12":true}},()=>"replace").deletedLimits["2026-12"]'),true);
+console.log('PASS audit: state validation before journal, operation/limit tombstones, conflict resolution in both directions');
+const priorCopy=JSON.parse(backup);delete priorCopy.extension.deletedLimits;b.ctx.priorCopy=priorCopy;assert.deepEqual(b.value('readBackup(JSON.stringify(priorCopy)).extra.deletedLimits'),{});
+console.log('PASS existing v2 backups without limit tombstones remain readable');

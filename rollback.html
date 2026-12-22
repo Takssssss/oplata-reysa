@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-k0umhEyMQzxY+EFEoHC5EKL5fnxPGIi+jOqO2RmCaw4='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#103b77"><title>Калькулятор оплаты рейса — аварийный режим</title>
+<html lang="ru"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LvT9cRQKQp6GxAurfisblkr+SM3iEKsCYb6yVe99Shg='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#103b77"><title>Калькулятор оплаты рейса — аварийный режим</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#eaf0f3;color:#122739;font:1rem system-ui,sans-serif}main{max-width:34rem;margin:auto;padding:1.5rem 1rem 2rem}h1{font-size:clamp(1.7rem,6vw,2.4rem);line-height:1.1;margin:.25rem 0 1.25rem}form{background:white;border-radius:1.25rem;padding:1rem;display:grid;gap:1rem;box-shadow:0 6px 24px #12273913}.row{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}.row label{min-width:0}label{display:grid;gap:.35rem;font-weight:650}input,select,button{font:inherit;width:100%;min-height:3rem;border-radius:.65rem}input,select{border:1px solid #8b9ca8;padding:.55rem .65rem;background:#fff;color:inherit}select{appearance:none;padding-right:1.6rem;background:linear-gradient(45deg,transparent 50%,#425765 50%) right .82rem center/5px 5px no-repeat,linear-gradient(135deg,#425765 50%,transparent 50%) right .52rem center/5px 5px no-repeat}button{border:0;background:#087657;color:white;font-weight:750;cursor:pointer}section{margin-top:1rem;background:#122739;color:white;border-radius:1.25rem;padding:1rem 1.15rem}output{display:block;font-size:clamp(1.8rem,8vw,2.6rem);font-weight:750;overflow-wrap:anywhere}dl{margin:.75rem 0 0}dl div{display:flex;justify-content:space-between;gap:.75rem;padding:.4rem 0;border-top:1px solid #ffffff36}dd{margin:0;text-align:right}small{font-size:.875rem;color:#425765;font-weight:400}[hidden]{display:none}
 
@@ -217,7 +217,7 @@ function parseHistory(raw) {
   return history;
 }
 function blankExtension() {
-  return {schema:1, fuel:[], limits:{}, deleted:{}, knownIds:[], legacyProfile:null,profileId:null};
+  return {schema:1, fuel:[], limits:{}, deleted:{}, deletedLimits:{}, knownIds:[], legacyProfile:null,profileId:null};
 }
 function readExtension() {
   const raw = localStorage.getItem(extensionKey);
@@ -233,15 +233,25 @@ function validateExtension(data) {
       !Object.entries(data.deleted).every(([id,value]) => id && value === true) ||
       !(data.legacyProfile === null || typeof data.legacyProfile === 'string') || !(data.profileId==null||typeof data.profileId==='string')) throw new Error('Неизвестный или повреждённый формат дополнительных данных.');
   if (!data.fuel.every(validFuel) || new Set(data.fuel.map(item=>item.id)).size!==data.fuel.length || Object.entries(data.limits).some(([month,value])=>!/^\d{4}-(0[1-9]|1[0-2])$/.test(month) || !validQuantity(value,true))) throw new Error('Повреждены заправки или лимиты.');
+  data.deletedLimits ??= {};
+  if(typeof data.deletedLimits!=='object'||Array.isArray(data.deletedLimits)||!Object.entries(data.deletedLimits).every(([month,value])=>/^\d{4}-(0[1-9]|1[0-2])$/.test(month)&&value===true))throw new Error('Повреждены метки удалённых лимитов.');
+  if(data.knownIds.some(id=>Object.hasOwn(data.deleted,id)) || data.fuel.some(item=>Object.hasOwn(data.deleted,item.id)) || Object.keys(data.limits).some(month=>Object.hasOwn(data.deletedLimits,month))) throw new Error('В данных есть одновременно удалённая и активная операция или лимит. Скачайте данные для восстановления.');
   return data;
+}
+function validateState(history,extra) {
+  validateExtension(extra);
+  const ids=new Set(history.map(item=>item.id));
+  if(extra.knownIds.length!==ids.size||extra.knownIds.some(id=>!ids.has(id)))throw new Error('Не совпадают идентификаторы истории.');
+  if(history.some(item=>Object.hasOwn(extra.deleted,item.id)))throw new Error('В данных есть одновременно удалённая и активная операция.');
+  return extra;
 }
 function recoverTransaction() {
   const raw = localStorage.getItem(journalKey);
   if (raw === null) return;
   const transaction = JSON.parse(raw);
   if (transaction.schema !== 1 || typeof transaction.afterHistory !== 'string' || typeof transaction.afterExtension !== 'string') throw new Error('Повреждён журнал восстановления.');
-  parseHistory(transaction.afterHistory);
-  validateExtension(JSON.parse(transaction.afterExtension));
+  const history=parseHistory(transaction.afterHistory);
+  validateState(history,JSON.parse(transaction.afterExtension));
   const current = localStorage.getItem(storageKey);
   if (current !== transaction.beforeHistory && current !== transaction.afterHistory) throw new Error('История изменена во время восстановления. Экспортируйте оригинал.');
   localStorage.setItem(storageKey,transaction.afterHistory);
@@ -275,7 +285,7 @@ function writeState(history,extra) {
   const afterHistory = JSON.stringify(history);
   parseHistory(afterHistory);
   extra.knownIds = history.map(entry=>entry.id);
-  const afterExtension = JSON.stringify(validateExtension(extra));
+  const afterExtension = JSON.stringify(validateState(history,extra));
   localStorage.setItem(journalKey,JSON.stringify({schema:1,beforeHistory,afterHistory,afterExtension}));
   recoverTransaction();
 }
@@ -324,8 +334,14 @@ function periodReport(history,fuels,start,end) {
   if (!known) return {gross:null,tax:null,deduction:spent,net:spent ? null : historicalNet,estimated:spent ? (historicalNet>(spent*87n+50n)/100n ? historicalNet-(spent*87n+50n)/100n : 0n) : null,excess:null};
   const gross=period.reduce((total,entry)=>total+(entry.kind==='duty'?dutyGross:BigInt(entry.gross)),0n);
   const base=gross>spent?gross-spent:0n;
-  const tax=(base*13n+50n)/100n;
-  return {gross,tax,deduction:spent,net:base-tax,estimated:null,excess:spent>gross?spent-gross:0n};
+  const calculatedTax=(base*13n+50n)/100n;
+  const calculatedNet=base-calculatedTax;
+  const tax=spent===0n?gross-historicalNet:calculatedTax;
+  const net=spent===0n?historicalNet:calculatedNet;
+  const report={gross,tax,deduction:spent,net,estimated:null,excess:spent>gross?spent-gross:0n};
+  if(spent===0n&&calculatedNet!==historicalNet)report.reference={net:calculatedNet,tax:calculatedTax};
+  if(spent>0n&&gross-(gross*13n+50n)/100n!==historicalNet)report.savedBeforeDeduction=historicalNet;
+  return report;
 }
 function monthlyFuel(extra,monthKey) {
   const fuel=extra.fuel.filter(item=>item.date.startsWith(monthKey+'-'));
@@ -346,9 +362,22 @@ function mergeFuel(current,imported,deleted,conflict=null) {
   }
   return [...known.values()];
 }
-function mergeLimits(current,imported,conflict=null) {
+function mergeLimits(current,imported,conflict=null,deleted={}) {
   const limits={...current};
+  for(const [month,value] of Object.entries(current)){
+    const marker=month;
+    if(!Object.hasOwn(deleted,marker))continue;
+    if(!conflict)throw new Error('Копия содержит удаление лимита за '+month+'.');
+    const decision=conflict({id:month,limit:value},{id:month,limit:null},'Удаление лимита');
+    if(decision==='replace')delete limits[month];else if(decision==='keep')delete deleted[marker];else throw new Error('Импорт отменён.');
+  }
   for(const [month,value] of Object.entries(imported)) {
+    const marker=month;
+    if(Object.hasOwn(deleted,marker)){
+      if(!conflict)throw new Error('Ранее удалённый лимит за '+month+'.');
+      const decision=conflict({id:month,limit:null},{id:month,limit:value},'Восстановление лимита');
+      if(decision==='keep')continue;if(decision!=='replace')throw new Error('Импорт отменён.');delete deleted[marker];
+    }
     if(Object.hasOwn(limits,month)&&limits[month]!==value){
       if(!conflict)throw new Error('Разные лимиты за '+month+'. Импорт отменён.');
       const decision=conflict({id:month,limit:limits[month]},{id:month,limit:value},'Лимит, мл');if(decision==='keep')continue;if(decision!=='replace')throw new Error('Импорт отменён.');
@@ -521,10 +550,12 @@ function renderReport(prefix,report) {
   box.replaceChildren(element('strong',title),...[
     ['Начислено',report.gross===null?'—':money(report.gross)],
     ['Удержано за топливо',money(report.deduction)],
-    ['НДФЛ 13%',report.tax===null?'—':money(report.tax)],
+    [report.deduction===0n?'Налог по сохранённым выплатам':'НДФЛ 13%',report.tax===null?'—':money(report.tax)],
     ['Ожидаемо на руки',amount]
   ].map(([label,value])=>{const line=element('div','');line.append(element('span',label),element('strong',value));return line;}));
   if(report.gross===null) box.append(element('small',report.deduction?'Требуется восстановление начислений. Ориентировочно: '+money(report.estimated):'Исторические суммы на руки сохранены. Начисления и налог неизвестны.'));
+  if(report.reference){const delta=report.reference.net-report.net;box.append(element('small','Расчёт по общей базе 13%: '+money(report.reference.net)+' (налог '+money(report.reference.tax)+'). Разница: '+(delta<0n?'−':'+')+money(delta<0n?-delta:delta)+'. Основной итог — сохранённые выплаты.'));}
+  if(report.savedBeforeDeduction!==undefined)box.append(element('small','Сохранённые выплаты до удержаний: '+money(report.savedBeforeDeduction)+'. Итог с удержанием рассчитан по общей базе.'));
   if(report.excess>0n) box.append(element('small','Удержания превышают начисления — проверьте данные. Превышение: '+money(report.excess),'warning'));
 }
 let editingFuel=null, fuelDraftId=null, fuelSnapshot=null, fuelSaving=false;
@@ -579,13 +610,13 @@ fuelForm.addEventListener('submit',async event=>{
   try{const method=byId('fuel-method').value;item={id:fuelDraftId,date:byId('fuel-date').value,method,ml:parseQuantity(byId('fuel-litres').value,3),amount:method==='main'?null:parseQuantity(byId('fuel-amount').value,2),comment:byId('fuel-comment').value.trim()};if(!validFuel(item))throw Error('Проверьте дату и данные заправки.');}
   catch(error){byId('fuel-status').textContent=error.message;return;}
   const editingId=editingFuel, snapshot=fuelSnapshot; fuelSaving=true;
-  try{await lockedHistory(()=>{const {history,extra}=prepareStorage();const index=extra.fuel.findIndex(f=>f.id===item.id);if(editingId && index<0)throw Error('Заправка уже удалена в другой вкладке.');if(index<0)extra.fuel.push(item);else {const current=extra.fuel[index];const identical=JSON.stringify(current)===JSON.stringify(item);if(!identical && (!snapshot || JSON.stringify(current)!==JSON.stringify(snapshot)))throw Error('Заправка изменилась в другой вкладке. Откройте её заново.');extra.fuel[index]=item;}writeState(history,extra);});fuelForm.hidden=true;editingFuel=null;clearDraft('fuel');byId('fuel-status').textContent='Заправка сохранена.';refreshAfterFuel(item.date);}
+  try{await lockedHistory(()=>{const {history,extra}=prepareStorage();if(Object.hasOwn(extra.deleted,item.id))throw Error('Этот черновик относится к удалённой заправке. Отмените его и добавьте новую заправку.');const index=extra.fuel.findIndex(f=>f.id===item.id);if(editingId && index<0)throw Error('Заправка уже удалена в другой вкладке.');if(index<0)extra.fuel.push(item);else {const current=extra.fuel[index];const identical=JSON.stringify(current)===JSON.stringify(item);if(!identical && (!snapshot || JSON.stringify(current)!==JSON.stringify(snapshot)))throw Error('Заправка изменилась в другой вкладке. Откройте её заново.');extra.fuel[index]=item;}writeState(history,extra);});fuelForm.hidden=true;editingFuel=null;clearDraft('fuel');byId('fuel-status').textContent='Заправка сохранена.';refreshAfterFuel(item.date);}
   catch(error){byId('fuel-status').textContent=describeStorageError(error);}
   finally{fuelSaving=false;}
 });
 async function saveLimit(clear=false){
   const monthKey=dateKey(month).slice(0,7);
-  try{const limitInput=byId('fuel-limit');const expected=limitInput.dataset?.savedValue;const value=clear?null:parseQuantity(limitInput.value,3,true);await lockedHistory(()=>{const {history,extra}=prepareStorage();const current=Object.hasOwn(extra.limits,monthKey)?quantityInput(extra.limits[monthKey],3):'';if(expected!==undefined&&current!==expected)throw Error('Лимит изменён в другой вкладке. Проверьте новое значение.');if(value===null)delete extra.limits[monthKey];else extra.limits[monthKey]=value;writeState(history,extra);});if(byId('fuel-limit').dataset)delete byId('fuel-limit').dataset.month;refreshAfterFuel();byId('fuel-warning').textContent=byId('fuel-warning').textContent || 'Лимит сохранён.';}
+  try{const limitInput=byId('fuel-limit');const expected=limitInput.dataset?.savedValue;const value=clear?null:parseQuantity(limitInput.value,3,true);await lockedHistory(()=>{const {history,extra}=prepareStorage();const current=Object.hasOwn(extra.limits,monthKey)?quantityInput(extra.limits[monthKey],3):'';if(expected!==undefined&&current!==expected)throw Error('Лимит изменён в другой вкладке. Проверьте новое значение.');if(value===null){delete extra.limits[monthKey];extra.deletedLimits[monthKey]=true;}else{extra.limits[monthKey]=value;delete extra.deletedLimits[monthKey];}writeState(history,extra);});if(byId('fuel-limit').dataset)delete byId('fuel-limit').dataset.month;refreshAfterFuel();byId('fuel-warning').textContent=byId('fuel-warning').textContent || 'Лимит сохранён.';}
   catch(error){byId('fuel-warning').textContent=describeStorageError(error);}
 }
 byId('limit-form').addEventListener('submit',event=>{event.preventDefault();saveLimit();});
@@ -727,7 +758,7 @@ function readBackup(text) {
   const history=parseHistory(JSON.stringify(backup.entries));
   if(backup.format===fullFormat && backup.calculationVersion!=='1.3')throw new Error('Неизвестная версия расчёта.');
   const extra=backup.format===fullFormat ? validateExtension(backup.extension) : blankExtension();
-  if(backup.format===fullFormat){const ids=new Set(history.map(item=>item.id));if(extra.knownIds.length!==ids.size||extra.knownIds.some(id=>!ids.has(id)))throw new Error('В копии не совпадают идентификаторы истории.');if(history.some(item=>Object.hasOwn(extra.deleted,item.id))||extra.fuel.some(item=>Object.hasOwn(extra.deleted,item.id)))throw new Error('В копии есть одновременно удалённая и активная операция.');}
+  if(backup.format===fullFormat)validateState(history,extra);
   return {history,extra};
 }
 function mergeHistory(current, imported, deleted={}, conflict=null) {
@@ -751,6 +782,7 @@ function mergeHistory(current, imported, deleted={}, conflict=null) {
   return [...known.values()];
 }
 function serializeBackup(entries,extra=readExtension()) {
+  validateState(entries,extra);
   return JSON.stringify({format:fullFormat,calculationVersion:'1.3',entries,extension:extra},null,2).replace(/[\u007f-\uffff]/g,
     character => String.fromCharCode(92) + 'u' + character.charCodeAt(0).toString(16).padStart(4,'0'));
 }
@@ -759,10 +791,10 @@ function mergeExtension(current, imported,conflict=null) {
   if (Object.keys(imported.deleted).some(id=>current.knownIds.includes(id))) throw new Error('Копия содержит удаление текущей записи. Разрешите конфликт вручную.');
   const deleted={...current.deleted,...imported.deleted};
   if (current.fuel.some(item=>Object.hasOwn(imported.deleted,item.id))) throw new Error('Копия содержит удаление текущей заправки.');
-  const empty=current.knownIds.length===0 && current.fuel.length===0 && Object.keys(current.limits).length===0 && Object.keys(current.deleted).length===0;
-  const merged={...current,legacyProfile:current.legacyProfile ?? imported.legacyProfile,profileId:empty?(imported.profileId??current.profileId):current.profileId,deleted};
+  const empty=current.knownIds.length===0 && current.fuel.length===0 && Object.keys(current.limits).length===0 && Object.keys(current.deleted).length===0 && Object.keys(current.deletedLimits??{}).length===0;
+  const merged={...current,legacyProfile:current.legacyProfile ?? imported.legacyProfile,profileId:empty?(imported.profileId??current.profileId):current.profileId,deleted,deletedLimits:{...current.deletedLimits,...imported.deletedLimits}};
   merged.fuel=mergeFuel(current.fuel,imported.fuel,deleted,conflict);
-  merged.limits=mergeLimits(current.limits,imported.limits,conflict);
+  merged.limits=mergeLimits(current.limits,imported.limits,conflict,merged.deletedLimits);
   return merged;
 }
 function isAppleMobile() {
@@ -823,8 +855,10 @@ historyFile.addEventListener('change',async () => {
     backupStatus.textContent = error.message === 'Multiple driver profiles' ? 'В старой копии несколько водителей. Для этого календаря нужен файл с записями одного водителя.' : describeStorageError(error);
     return;
   }
+  let committed=false;
   try {
     let added = 0;
+    let addedFuel = 0;
     await lockedHistory(() => {
       const {history:current,extra}=prepareStorage();
       const resolveConflict=(existing,incoming,key)=>{
@@ -837,18 +871,20 @@ historyFile.addEventListener('change',async () => {
       if(extra.legacyProfile)currentOwners.add(extra.legacyProfile);
       if(imported.extra.legacyProfile)importedOwners.add(imported.extra.legacyProfile);
       const differentNames=currentOwners.size&&importedOwners.size&&![...currentOwners].some(name=>importedOwners.has(name));
-      const differentProfile=(current.length||extra.fuel.length||Object.keys(extra.limits).length)&&imported.extra.profileId&&extra.profileId!==imported.extra.profileId;
+      const differentProfile=(current.length||extra.fuel.length||Object.keys(extra.limits).length||Object.keys(extra.deleted).length||Object.keys(extra.deletedLimits).length)&&imported.extra.profileId&&extra.profileId!==imported.extra.profileId;
       if((differentNames||differentProfile)&&!confirm('В копии другой профиль. Объединять можно только историю одного водителя. Подтверждаете, что это ваши записи?'))throw new Error('Импорт отменён.');
-      const extension=mergeExtension(extra,imported.extra,resolveConflict);
-      const merged=mergeHistory(current,imported.history,extension.deleted,resolveConflict);
+      const mergedExtension=mergeExtension(extra,imported.extra,resolveConflict);
+      const merged=mergeHistory(current,imported.history,mergedExtension.deleted,resolveConflict);
       added=merged.length-current.length;
-      writeState(merged,extension);
-      entries=merged; extension=readExtension();
+      addedFuel=mergedExtension.fuel.length-extra.fuel.length;
+      writeState(merged,mergedExtension);
+      committed=true;
+      entries=merged; extension=mergedExtension; storageReady=true;
     });
-    clearPending();
-    renderCalendar();
-    backupStatus.textContent = added ? 'Добавлено рейсов: ' + added + '.' : 'В файле нет новых рейсов.';
-  } catch(error) { backupStatus.textContent=describeStorageError(error); }
+    backupStatus.textContent='Импорт завершён. Добавлено записей истории: '+added+', заправок: '+addedFuel+'. Лимиты и существующие записи сверены.';
+    try{clearPending();renderCalendar();}
+    catch{backupStatus.textContent='Импорт сохранён. Не удалось обновить отображение. Перезагрузите страницу.';}
+  } catch(error) { backupStatus.textContent=committed?'Импорт сохранён. Не удалось обновить отображение. Перезагрузите страницу.':describeStorageError(error); }
 });
 // Keep unsaved input in this tab across backgrounding, reload and browser navigation.
 const draftPrefix='oplata-reysa.draft.v1.';
