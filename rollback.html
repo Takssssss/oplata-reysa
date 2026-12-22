@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ON0JVLR92N4PKuMYzurzxkxcS9e+/L3s5x+j/Otv8Aw='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#103b77"><title>Калькулятор оплаты рейса — аварийный режим</title>
+<html lang="ru"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-k0umhEyMQzxY+EFEoHC5EKL5fnxPGIi+jOqO2RmCaw4='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#103b77"><title>Калькулятор оплаты рейса — аварийный режим</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#eaf0f3;color:#122739;font:1rem system-ui,sans-serif}main{max-width:34rem;margin:auto;padding:1.5rem 1rem 2rem}h1{font-size:clamp(1.7rem,6vw,2.4rem);line-height:1.1;margin:.25rem 0 1.25rem}form{background:white;border-radius:1.25rem;padding:1rem;display:grid;gap:1rem;box-shadow:0 6px 24px #12273913}.row{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}.row label{min-width:0}label{display:grid;gap:.35rem;font-weight:650}input,select,button{font:inherit;width:100%;min-height:3rem;border-radius:.65rem}input,select{border:1px solid #8b9ca8;padding:.55rem .65rem;background:#fff;color:inherit}select{appearance:none;padding-right:1.6rem;background:linear-gradient(45deg,transparent 50%,#425765 50%) right .82rem center/5px 5px no-repeat,linear-gradient(135deg,#425765 50%,transparent 50%) right .52rem center/5px 5px no-repeat}button{border:0;background:#087657;color:white;font-weight:750;cursor:pointer}section{margin-top:1rem;background:#122739;color:white;border-radius:1.25rem;padding:1rem 1.15rem}output{display:block;font-size:clamp(1.8rem,8vw,2.6rem);font-weight:750;overflow-wrap:anywhere}dl{margin:.75rem 0 0}dl div{display:flex;justify-content:space-between;gap:.75rem;padding:.4rem 0;border-top:1px solid #ffffff36}dd{margin:0;text-align:right}small{font-size:.875rem;color:#425765;font-weight:400}[hidden]{display:none}
 
@@ -780,41 +780,31 @@ function downloadBackup(contents, name) {
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url),60000);
 }
-byId('export-history').addEventListener('click',async () => {
-  backupStatus.textContent = '';
-  try {
-    const contents = await lockedHistory(()=>{const {history,extra}=prepareStorage();return serializeBackup(history,extra);});
-    const name = 'reysy-' + dateKey(new Date()) + '.json';
-    if (isAppleMobile() && typeof navigator.share === 'function' && typeof File === 'function') {
-      const file = new File([contents],name,{type:'application/json'});
-      const data = {files:[file]};
-      if (navigator.canShare?.(data)) {
-        backupStatus.textContent = 'Для резервной копии выберите «Сохранить в Файлы».';
-        try {
-          await navigator.share(data);
-          backupStatus.textContent = '';
-          return;
-        } catch (error) {
-          if (error.name === 'AbortError') {
-            backupStatus.textContent = '';
-            return;
-          }
-        }
-      }
+async function offerBackup(contents,name) {
+  if (isAppleMobile() && typeof navigator.share === 'function' && typeof File === 'function') {
+    const file = new File([contents],name,{type:'application/json'});
+    const data={files:[file]};
+    if (navigator.canShare?.(data)) {
+      backupStatus.textContent='Для резервной копии выберите «Сохранить в Файлы».';
+      try { await navigator.share(data); backupStatus.textContent=''; return; }
+      catch(error) { if(error.name==='AbortError'){backupStatus.textContent='';return;} }
     }
-    downloadBackup(contents,name);
-    backupStatus.textContent = isAppleMobile()
-      ? 'Если файл открылся, нажмите «Поделиться» и выберите «Сохранить в Файлы».'
-      : 'Файл истории подготовлен.';
-  } catch { backupStatus.textContent = 'Не удалось экспортировать историю.'; }
+  }
+  downloadBackup(contents,name);
+  backupStatus.textContent=isAppleMobile()?'Если файл открылся, нажмите «Поделиться» и выберите «Сохранить в Файлы».':'Файл истории подготовлен.';
+}
+byId('export-history').addEventListener('click',async()=>{
+  backupStatus.textContent='';
+  try {const contents=await lockedHistory(()=>{const {history,extra}=prepareStorage();return serializeBackup(history,extra);});await offerBackup(contents,'reysy-'+dateKey(new Date())+'.json');}
+  catch(error){backupStatus.textContent=describeStorageError(error);byId('export-recovery').hidden=false;}
 });
-byId('export-recovery').addEventListener('click',()=>{
-  try{const raw={format:'oplata-reysa.recovery.v1',history:localStorage.getItem(storageKey),extension:localStorage.getItem(extensionKey),journal:localStorage.getItem(journalKey),original:localStorage.getItem(originalKey)};downloadBackup(JSON.stringify(raw,null,2),'reysy-recovery.json');}
+byId('export-recovery').addEventListener('click',async()=>{
+  try{const raw={format:'oplata-reysa.recovery.v1',history:localStorage.getItem(storageKey),extension:localStorage.getItem(extensionKey),journal:localStorage.getItem(journalKey),original:localStorage.getItem(originalKey)};await offerBackup(JSON.stringify(raw,null,2),'reysy-recovery.json');}
   catch(error){backupStatus.textContent=describeStorageError(error);}
 });
-byId('export-original').addEventListener('click',()=>{
-  try { const original=JSON.parse(localStorage.getItem(originalKey)); downloadBackup(original.history ?? '[]','reysy-original.json'); }
-  catch(error) { backupStatus.textContent=describeStorageError(error); }
+byId('export-original').addEventListener('click',async()=>{
+  try{const original=JSON.parse(localStorage.getItem(originalKey));await offerBackup(original.history ?? '[]','reysy-original.json');}
+  catch(error){backupStatus.textContent=describeStorageError(error);}
 });
 byId('import-history').addEventListener('click',() => {
   historyFile.value = '';

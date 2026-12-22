@@ -29,4 +29,3 @@ check('readBackup(JSON.stringify(legacy))[0].net','278400');
 check('readBackup(JSON.stringify(legacy))[0].weightKg','1000');
 assert.throws(()=>vm.runInContext('readBackup(serializeBackup([{...fixture[0],date:"2026-02-29"}]))',ctx));
 console.log('PASS baseline 1.2: 13 проверок + CSP, синтетические данные');
-
