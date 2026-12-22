@@ -34,6 +34,12 @@ try {
  await send('Emulation.setDeviceMetricsOverride',{width:320,height:780,deviceScaleFactor:1,mobile:true});
  assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true);
  // The help guide is closed initially and fits a narrow mobile viewport when opened.
+ assert.equal(await evaluate('byId("update-guide").open'),false);
+ await evaluate('byId("update-guide").querySelector("summary").click()');
+ assert.ok(await evaluate('byId("update-guide").open&&byId("update-guide").querySelectorAll("li").length===6'));
+ assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true,'expanded update guide overflow');
+ await evaluate('byId("update-guide").querySelector("summary").click()');
+ assert.equal(await evaluate('byId("update-guide").open'),false);
  assert.equal(await evaluate('byId("usage-guide").open'),false);
  await evaluate('byId("usage-guide").querySelector("summary").click()');
  assert.ok(await evaluate('byId("usage-guide").open&&byId("usage-guide").querySelectorAll("li").length===8'));

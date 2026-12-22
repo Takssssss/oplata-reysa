@@ -47,6 +47,14 @@ try {
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   await help.locator('summary').click();
   assert.equal(await help.evaluate(node=>node.open),false);
+  const updateGuide=page.locator('#update-guide');
+  assert.equal(await updateGuide.evaluate(node=>node.open),false);
+  await updateGuide.locator('summary').click();
+  assert.equal(await updateGuide.evaluate(node=>node.open),true);
+  assert.equal(await updateGuide.locator('li').count(),6);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  await updateGuide.locator('summary').click();
+  assert.equal(await updateGuide.evaluate(node=>node.open),false);
   console.log('PASS WebKit collapsed help, mobile layout and disclosure');
   await page.locator('#history-file').setInputFiles(fileInput);
   await page.waitForFunction(()=>backupStatus.textContent.startsWith('Импорт завершён'));
