@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nG6+b5XHJFdQpbTJIVE3kJRPcHSvo0HjYFkaOe+Ipws='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#103b77"><title>Калькулятор оплаты рейса 1.4</title>
+<html lang="ru"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Z9mrrGb5y2dZP0cpR+a5cJgYX5HiQd72M37c5G330Jw='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#103b77"><title>Калькулятор оплаты рейса 1.4</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#eaf0f3;color:#122739;font:1rem system-ui,sans-serif}main{max-width:34rem;margin:auto;padding:1.5rem 1rem 2rem}h1{font-size:clamp(1.7rem,6vw,2.4rem);line-height:1.1;margin:.25rem 0 1.25rem}form{background:white;border-radius:1.25rem;padding:1rem;display:grid;gap:1rem;box-shadow:0 6px 24px #12273913}.row{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}.row label{min-width:0}label{display:grid;gap:.35rem;font-weight:650}input,select,button{font:inherit;width:100%;min-height:3rem;border-radius:.65rem}input,select{border:1px solid #8b9ca8;padding:.55rem .65rem;background:#fff;color:inherit}select{appearance:none;padding-right:1.6rem;background:linear-gradient(45deg,transparent 50%,#425765 50%) right .82rem center/5px 5px no-repeat,linear-gradient(135deg,#425765 50%,transparent 50%) right .52rem center/5px 5px no-repeat}button{border:0;background:#087657;color:white;font-weight:750;cursor:pointer}section{margin-top:1rem;background:#122739;color:white;border-radius:1.25rem;padding:1rem 1.15rem}output{display:block;font-size:clamp(1.8rem,8vw,2.6rem);font-weight:750;overflow-wrap:anywhere}dl{margin:.75rem 0 0}dl div{display:flex;justify-content:space-between;gap:.75rem;padding:.4rem 0;border-top:1px solid #ffffff36}dd{margin:0;text-align:right}small{font-size:.875rem;color:#425765;font-weight:400}[hidden]{display:none}
 
@@ -68,12 +68,12 @@ small{color:#405672}
 <section aria-label="Результат расчёта"><div>На руки за рейс</div><output id="total" aria-live="polite">—</output><dl id="details" hidden><div><dt>За тоннаж</dt><dd id="cargo"></dd></div><div><dt>За точки</dt><dd id="points"></dd></div><div id="duty-detail" hidden><dt>Звонок</dt><dd id="duty-amount"></dd></div><div><dt>Начислено</dt><dd id="gross"></dd></div><div><dt>Налог 13%</dt><dd id="tax"></dd></div></dl><button id="save-trip" class="secondary" type="button" hidden>Сохранить рейс</button><p id="save-status" role="status"></p></section>
 <section class="calendar" aria-label="Календарь рейсов"><h2>Календарь рейсов</h2><div class="nav"><button type="button" id="prev" aria-label="Предыдущий месяц">‹</button><strong id="month-label" aria-live="polite"></strong><button type="button" id="next" aria-label="Следующий месяц">›</button></div><dl class="periods" aria-label="Итого на руки по периодам"><div><dt>1–15</dt><dd id="first-period"></dd></div><div><dt id="second-period-label">16–31</dt><dd id="second-period"></dd></div></dl><div class="period-detail" id="period-reports"><article id="first-report"></article><article id="second-report"></article></div><div class="repair-panel" id="repair-panel"><h2>Ремонт</h2><form id="repair-form"><label>Текущий остаток долга, ₽<input id="repair-balance" inputmode="decimal" maxlength="20" placeholder="0,00" required></label><small>Сверьте остаток с бухгалтерией. Отмечайте фактическое удержание в нужном периоде.</small><button type="submit" class="secondary">Сохранить остаток</button></form><p id="repair-remaining"></p><p id="repair-status" role="status"></p></div><div id="grid" class="grid"></div><p id="day-title"></p><ul id="day-list" class="daylist"></ul><ul id="fuel-list" class="daylist"></ul>
 <button class="secondary" id="add-fuel" type="button">Добавить заправку</button>
-<form id="fuel-form" hidden><label>Дата заправки<input type="date" id="fuel-date" required></label><label>Способ оплаты<select id="fuel-method"><option value="main">Основная топливная карта</option><option value="hole">Карта с дыркой</option><option value="personal">Личные средства</option></select></label><div class="row"><label>Литры<input id="fuel-litres" inputmode="decimal" maxlength="20" required placeholder="30,250"></label><label id="fuel-amount-label" hidden>Сумма, ₽<input id="fuel-amount" inputmode="decimal" maxlength="20" placeholder="900"></label></div><label>Комментарий (необязательно)<input id="fuel-comment" maxlength="500"></label><button type="submit">Сохранить заправку</button><button type="button" class="secondary" id="cancel-fuel">Отмена</button></form><p id="fuel-status" role="status"></p><small>В воскресенье сравнивается оплата за рейсы без доплаты за звонок. Чем выше сумма, тем ближе цвет к зелёному. Голубой — только звонок, сиреневый — без записей, кремовый — одинаковые суммы. История хранится в этом браузере. В клетке — доход после НДФЛ до удержаний, в итогах периодов — с удержаниями. Для работы в другом браузере или на другом телефоне перенесите историю через экспорт и импорт.</small><p class="legend"><span>☎ Звонок</span><span class="legend-main">О Основная карта</span><span class="legend-hole">К Карта с дыркой</span><span class="legend-personal">Л Личные средства</span></p><div class="fuel-month"><h2>Топливо за месяц</h2><p id="fuel-month-label"></p><form id="limit-form"><label>Лимит основной карты, л<input id="fuel-limit" inputmode="decimal" maxlength="20" placeholder="Не задан"></label><button type="submit" class="secondary">Сохранить лимит</button><button type="button" id="clear-limit" class="secondary">Убрать лимит</button></form><p id="fuel-summary"></p><progress id="fuel-progress" max="100" value="0" hidden></progress><p id="fuel-warning" role="status"></p><ul id="fuel-stats"></ul></div><div class="backup"><button class="secondary" type="button" id="export-history">Сохранить резервную копию</button><button class="secondary" type="button" id="import-history">Восстановить данные</button></div><small>Восстановление из файла объединяет записи с текущей историей. При конфликте калькулятор спросит, какую запись оставить.</small><p id="backup-reminder" class="warning" hidden>Сохраните резервную копию отдельным файлом. Делайте это хотя бы раз в неделю.</p><details class="snapshot-panel"><summary>Локальные резервные копии</summary><p id="snapshot-status" role="status"></p><label>Выберите копию<select id="snapshot-select"></select></label><button id="restore-snapshot" type="button" class="secondary">Заменить историю копией</button><small>При замене текущая история сначала сохраняется отдельно.</small></details><p class="privacy-note">Финансовые данные хранятся только в браузере на вашем устройстве и не передаются автору. При очистке данных сайта/браузера, потере или замене телефона история и локальные копии могут быть утрачены. Регулярно сохраняйте резервную копию файлом.</p><input hidden type="file" id="history-file" accept=".json,application/json"><p id="backup-status" role="status"></p><button class="secondary" type="button" id="export-original">Копия истории до обновления</button><button class="secondary" id="export-recovery" type="button" hidden>Скачать данные для восстановления</button></section>
+<form id="fuel-form" hidden><label>Дата заправки<input type="date" id="fuel-date" required></label><label>Способ оплаты<select id="fuel-method"><option value="main">Основная топливная карта</option><option value="hole">Карта с дыркой</option><option value="personal">Личные средства</option></select></label><div class="row"><label>Литры<input id="fuel-litres" inputmode="decimal" maxlength="20" required placeholder="30,250"></label><label id="fuel-amount-label" hidden>Сумма, ₽<input id="fuel-amount" inputmode="decimal" maxlength="20" placeholder="900"></label></div><label>Комментарий (необязательно)<input id="fuel-comment" maxlength="500"></label><button type="submit">Сохранить заправку</button><button type="button" class="secondary" id="cancel-fuel">Отмена</button></form><p id="fuel-status" role="status"></p><small>В воскресенье сравнивается оплата за рейсы без доплаты за звонок. Чем выше сумма, тем ближе цвет к зелёному. Голубой — только звонок, сиреневый — без записей, кремовый — одинаковые суммы. История хранится в этом браузере. В клетке — доход после НДФЛ до удержаний, в итогах периодов — с удержаниями. Для работы в другом браузере или на другом телефоне перенесите историю через экспорт и импорт.</small><p class="legend"><span>☎ Звонок</span><span class="legend-main">О Основная карта</span><span class="legend-hole">К Карта с дыркой</span><span class="legend-personal">Л Личные средства</span></p><div class="fuel-month"><h2>Топливо за месяц</h2><p id="fuel-month-label"></p><form id="limit-form"><label>Лимит основной карты, л<input id="fuel-limit" inputmode="decimal" maxlength="20" placeholder="Не задан"></label><button type="submit" class="secondary">Сохранить лимит</button><button type="button" id="clear-limit" class="secondary">Убрать лимит</button></form><p id="fuel-summary"></p><progress id="fuel-progress" max="100" value="0" hidden></progress><p id="fuel-warning" role="status"></p><ul id="fuel-stats"></ul></div><div class="backup"><button class="secondary" type="button" id="export-history">Сохранить резервную копию</button><button class="secondary" type="button" id="import-history">Восстановить данные</button></div><small>Восстановление из файла объединяет записи с текущей историей. При конфликте калькулятор спросит, какую запись оставить.</small><p id="backup-reminder" class="warning" hidden>Сохраните резервную копию отдельным файлом. Делайте это хотя бы раз в неделю.</p><p id="snapshot-alert" class="warning" role="status" hidden></p><details class="snapshot-panel"><summary>Локальные резервные копии</summary><p id="snapshot-status" role="status"></p><label>Выберите копию<select id="snapshot-select"></select></label><button id="restore-snapshot" type="button" class="secondary">Заменить историю копией</button><button id="delete-snapshot" type="button" class="secondary">Удалить выбранную копию</button><small>Хранятся до 10 последних событий и до 7 дней. При нехватке места самые старые копии заменяются новыми. </small><small>При замене текущая история сначала сохраняется отдельно.</small></details><p class="privacy-note">Финансовые данные хранятся только в браузере на вашем устройстве и не передаются автору. При очистке данных сайта/браузера, потере или замене телефона история и локальные копии могут быть утрачены. Регулярно сохраняйте резервную копию файлом.</p><input hidden type="file" id="history-file" accept=".json,application/json"><p id="backup-status" role="status"></p><button class="secondary" type="button" id="export-original">Копия истории до обновления</button><button class="secondary" id="export-recovery" type="button" hidden>Скачать данные для восстановления</button></section>
 <details class="usage-guide" id="update-guide">
 <summary>Что делать после обновления</summary>
 <ol>
 <li><strong>Сохраните старую историю.</strong> Если ещё открыта старая версия, нажмите «Экспорт» и сохраните файл. Если уже появилась 1.4, нажмите «Копия истории до обновления» для истории первой миграции и «Сохранить резервную копию» для всех текущих данных. На iPhone при необходимости выберите «Поделиться» и «Сохранить в Файлы».</li>
-<li><strong>Откройте прежнюю ссылку.</strong> Используйте тот же браузер, в котором раньше вели историю. Обновите страницу. Внизу должна быть указана версия 1.4.</li>
+<li><strong>Откройте прежнюю ссылку.</strong> Закройте все остальные вкладки калькулятора, откройте прежнюю ссылку в том же браузере и обновите страницу. Внизу должна быть указана версия 1.4. Старые вкладки 1.3 больше не смогут сохранять изменения. Для аварийного режима используйте только страницу версии 1.4.</li>
 <li><strong>Проверьте календарь.</strong> Выберите нужный месяц и сравните даты и суммы на руки с прежней историей. Если всё на месте, импортировать файл не требуется.</li>
 <li><strong>Если история не появилась.</strong> Сначала попробуйте открыть калькулятор в прежнем браузере. Если записи отсутствуют, нажмите «Восстановить данные» и выберите сохранённую резервную копию. Дождитесь сообщения об успешном импорте и ещё раз проверьте календарь.</li>
 <li><strong>Продолжайте работу.</strong> Укажите свой лимит основной топливной карты, если он известен. Новые рейсы и заправки записывайте как обычно. Символ ≈ в старой истории означает примерную сумму после удержаний.</li>
@@ -90,7 +90,7 @@ small{color:#405672}
 <li><strong>Зарплата.</strong> Итоги считаются отдельно за 1–15 и 16–конец месяца. Стоимость заправок картой с дыркой и удержание за ремонт вычитаются из начисленной зарплаты за тот же период до НДФЛ 13%. Укажите остаток долга и отметьте фактическое удержание до 5 000 ₽ в нужном периоде.</li>
 <li><strong>Символ ≈.</strong> В старой истории он показывает примерную выплату, если исходные начисления неизвестны. Для точной суммы требуется сверка.</li>
 <li><strong>Резервная копия.</strong> Нажмите «Сохранить резервную копию» и сохраните файл. Чтобы перенести историю на другой телефон, нажмите «Восстановить данные» и выберите файл. Локальные копии создаются при изменении данных.</li>
-<li><strong>Хранение.</strong> История сохраняется в браузере на вашем устройстве. При смене браузера, телефона или очистке данных заранее сделайте резервную копию.</li>
+<li><strong>Хранение.</strong> История сохраняется в браузере на вашем устройстве. Перед восстановлением закройте все остальные вкладки калькулятора. При смене браузера, телефона или очистке данных заранее сделайте резервную копию.</li>
 </ul>
 </details>
 <footer><strong>Автор проекта: Михаил Канцыбер</strong><small>Разработка цифровых инструментов и 3D-печать. · версия 1.4</small><small>Особая благодарность коллегам за помощь в сборе информации и развитии проекта.</small><small>В дальнейших обновлениях: график работы водителей и маршруты доставки.</small></footer></main><script>
@@ -235,6 +235,8 @@ const extensionKey = 'oplata-reysa.extension.v1';
 const originalKey = 'oplata-reysa.original.v1';
 const journalKey = 'oplata-reysa.transaction.v1';
 const snapshotKey = 'oplata-reysa.snapshots.v1';
+const snapshotIssueKey = 'oplata-reysa.snapshot-issue.v1';
+const snapshotBudget = 1500000;
 const backupOfferedKey = 'oplata-reysa.backup-offered.v1';
 let snapshotWarning='';
 const fullFormat = 'oplata-reysa.backup.v2';
@@ -259,7 +261,7 @@ function parseHistory(raw) {
   return history;
 }
 function blankExtension() {
-  return {schema:1, fuel:[], limits:{}, deleted:{}, deletedLimits:{}, dutyDeletionTokens:{}, knownIds:[], legacyProfile:null,profileId:null,repair:null,restoreToken:null};
+  return {schema:2, fuel:[], limits:{}, deleted:{}, deletedLimits:{}, dutyDeletionTokens:{}, knownIds:[], legacyProfile:null,profileId:null,repair:null,restoreToken:null};
 }
 function readExtension() {
   const raw = localStorage.getItem(extensionKey);
@@ -267,7 +269,7 @@ function readExtension() {
   return validateExtension(data);
 }
 function validateExtension(data) {
-  if (!data || data.schema !== 1 || !Array.isArray(data.fuel) || !Array.isArray(data.knownIds) ||
+  if (!data || ![1,2].includes(data.schema) || !Array.isArray(data.fuel) || !Array.isArray(data.knownIds) ||
       !data.limits || Array.isArray(data.limits) || typeof data.limits !== 'object' ||
       !data.deleted || Array.isArray(data.deleted) || typeof data.deleted !== 'object' ||
       !data.knownIds.every(id => typeof id === 'string') ||
@@ -284,6 +286,8 @@ function validateExtension(data) {
   if(typeof data.dutyDeletionTokens!=='object'||Array.isArray(data.dutyDeletionTokens)||!Object.entries(data.dutyDeletionTokens).every(([id,token])=>id.startsWith('duty:')&&validDate(id.slice(5))&&typeof token==='string'&&token.length>0&&Object.hasOwn(data.deleted,id)))throw new Error('Повреждены метки удалённых звонков.');
   if(typeof data.deletedLimits!=='object'||Array.isArray(data.deletedLimits)||!Object.entries(data.deletedLimits).every(([month,value])=>/^\d{4}-(0[1-9]|1[0-2])$/.test(month)&&value===true))throw new Error('Повреждены метки удалённых лимитов.');
   if(data.knownIds.some(id=>Object.hasOwn(data.deleted,id)) || data.fuel.some(item=>Object.hasOwn(data.deleted,item.id)) || Object.keys(data.limits).some(month=>Object.hasOwn(data.deletedLimits,month))) throw new Error('В данных есть одновременно удалённая и активная операция или лимит. Скачайте данные для восстановления.');
+  // Schema 2 makes already-loaded v1.3 tabs fail their own storage validation rather than write over v1.4.
+  data.schema=2;
   return data;
 }
 function validateState(history,extra) {
@@ -306,8 +310,8 @@ function recoverTransaction() {
   localStorage.setItem(extensionKey,transaction.afterExtension);
   if(localStorage.getItem(storageKey)!==transaction.afterHistory||localStorage.getItem(extensionKey)!==transaction.afterExtension)throw new Error('Не удалось подтвердить запись данных.');
   localStorage.removeItem(journalKey);
-  try{recordSnapshot(history,JSON.parse(transaction.afterExtension),'after');}
-  catch(error){snapshotWarning='Данные сохранены, но локальная резервная копия не создана: '+error.message+' Сохраните файл вручную.';}
+  try{recordSnapshot(history,JSON.parse(transaction.afterExtension),'after',new Date(),transaction.safetyId??null);}
+  catch(error){setSnapshotWarning('Данные сохранены, но локальная резервная копия не создана: '+error.message+' Сохраните файл вручную.');}
 }
 function dutyDeletionSnapshot(extra,date){
   const id='duty:'+date;
@@ -344,19 +348,35 @@ function readSnapshots(){
   if(!Array.isArray(snapshots)||snapshots.length>17||new Set(snapshots.map(s=>s?.id)).size!==snapshots.length||!snapshots.every(s=>s&&validRepairToken(s.id)&&validDate(s.day)&&typeof s.stamp==='string'&&Number.isFinite(Date.parse(s.stamp))&&['before','after'].includes(s.kind)&&s.backup&&typeof s.backup==='object'))throw Error('Повреждён список локальных копий.');
   return snapshots;
 }
-function recordSnapshot(history,extra,kind,date=new Date()){
+function setSnapshotWarning(message){
+  snapshotWarning=message;
+  try{if(message)localStorage.setItem(snapshotIssueKey,message);else localStorage.removeItem(snapshotIssueKey);}catch{}
+  const alert=byId('snapshot-alert');alert.textContent=message;alert.hidden=!message;
+}
+function recordSnapshot(history,extra,kind,date=new Date(),protectedId=null){
   validateState(history,extra);
   const snapshot={id:repairToken(),stamp:date.toISOString(),day:dateKey(date),kind,backup:{format:fullFormat,calculationVersion:'1.4',entries:history,extension:extra}};
   const all=[snapshot,...readSnapshots()];
+  if(protectedId&&!all.some(item=>item.id===protectedId))throw Error('Страховочная копия текущей операции недоступна.');
   const kept=new Set(all.slice(0,10).map(item=>item.id));
   const days=new Set();
   for(const item of all){if(!days.has(item.day)&&days.size<7){days.add(item.day);kept.add(item.id);}}
+  if(protectedId)kept.add(protectedId);
   const retained=all.filter(item=>kept.has(item.id));
-  const serialized=JSON.stringify(retained);
-  if(serialized.length>1500000)throw Error('Лимит размера локальных копий исчерпан.');
-  localStorage.setItem(snapshotKey,serialized);
-  snapshotWarning='';
-  return snapshot.id;
+  // Retention counts are targets; the size cap and browser quota take priority.
+  // Keep the new snapshot and the safety snapshot of this transaction. One atomic write replaces the catalog.
+  let cause='Достигнут предел размера локальных копий.';
+  while(true){
+    const serialized=JSON.stringify(retained);
+    if(serialized.length<=snapshotBudget){
+      try{localStorage.setItem(snapshotKey,serialized);setSnapshotWarning('');return snapshot.id;}
+      catch(error){cause='Недостаточно места в браузере для локальной копии.';if(error?.name!=='QuotaExceededError'&&!/quota/i.test(error?.message??''))throw error;}
+    }
+    let oldest=retained.length-1;
+    while(oldest>=0&&(retained[oldest].id===snapshot.id||retained[oldest].id===protectedId))oldest--;
+    if(oldest<0)throw Error(cause+' '+(protectedId?'Новая страховочная копия сохранена, но обе копии не помещаются.':'Даже одна полная копия не помещается. Сохраните резервный файл и удалите ненужные локальные копии.'));
+    retained.splice(oldest,1);
+  }
 }
 function restoreLocalSnapshot(id){
   const snapshot=readSnapshots().find(item=>item.id===id);
@@ -379,11 +399,12 @@ function writeState(history,extra,safety=false) {
   const afterExtension = JSON.stringify(validateState(history,extra));
   const previous=prepareStorage();
   if(sameData(previous.history,history)&&sameData(previous.extra,extra))return false;
+  let safetyId=null;
   if(safety){
-    try{recordSnapshot(previous.history,previous.extra,'before');}
-    catch(error){snapshotWarning='Не удалось создать страховочную копию. Состояние не изменено.';throw Error(snapshotWarning+' '+error.message);}
+    try{safetyId=recordSnapshot(previous.history,previous.extra,'before');}
+    catch(error){const message='Не удалось создать страховочную копию. Состояние не изменено. '+error.message;setSnapshotWarning(message);throw Error(message);}
   }
-  localStorage.setItem(journalKey,JSON.stringify({schema:1,beforeHistory,afterHistory,afterExtension}));
+  localStorage.setItem(journalKey,JSON.stringify({schema:1,beforeHistory,afterHistory,afterExtension,safetyId}));
   recoverTransaction();
   return true;
 }
@@ -841,7 +862,7 @@ function deleteButton(entry,label,question) {
       clearPending();
       renderCalendar();
       byId('save-status').textContent = entry.kind === 'duty' ? 'Звонок удалён.' : 'Рейс удалён.';
-    } catch { byId('save-status').textContent = 'Не удалось удалить запись.'; }
+    } catch(error) { byId('save-status').textContent = describeStorageError(error); renderSnapshots(); }
   });
   return remove;
 }
@@ -898,7 +919,8 @@ byId('save-trip').addEventListener('click',async () => {
   finally { saving = false; byId('save-trip').disabled = false; }
 });
 window.addEventListener('storage',event => {
-  if(event.key===snapshotKey||event.key===backupOfferedKey){renderSnapshots();return;}
+  if(event.key===snapshotIssueKey)snapshotWarning=event.newValue??'';
+  if(event.key===snapshotKey||event.key===snapshotIssueKey||event.key===backupOfferedKey){renderSnapshots();return;}
   if ([storageKey,extensionKey,journalKey,null].includes(event.key)) {
     lockedHistory(()=>{const state=prepareStorage();entries=state.history;extension=state.extra;storageReady=true;}).then(renderCalendar)
       .catch(error=>{byId('save-status').textContent=describeStorageError(error);});
@@ -1010,20 +1032,33 @@ function mergeExtension(current, imported,conflict=null) {
 }
 function snapshotLabel(item){return new Date(item.stamp).toLocaleString('ru-RU',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',fractionalSecondDigits:3})+(item.kind==='before'?' · страховочная':'');}
 function renderSnapshots(){
-  const status=byId('snapshot-status');const select=byId('snapshot-select');const button=byId('restore-snapshot');
+  const status=byId('snapshot-status');const select=byId('snapshot-select');const button=byId('restore-snapshot');const remove=byId('delete-snapshot');const alert=byId('snapshot-alert');
   try{
     const copies=readSnapshots();const selected=select.value;
     select.replaceChildren(...copies.map(item=>new Option(snapshotLabel(item),item.id)));
     if(copies.some(item=>item.id===selected))select.value=selected;
-    button.disabled=copies.length===0;
-    status.textContent=(copies.length?'Последняя локальная копия: '+snapshotLabel(copies[0]):'Локальных копий пока нет.')+(snapshotWarning?' '+snapshotWarning:'');
+    button.disabled=remove.disabled=copies.length===0;
+    status.textContent=copies.length?'Последняя локальная копия: '+snapshotLabel(copies[0]):'Локальных копий пока нет.';
+    const hasData=entries.length||extension.fuel.length||extension.repair!==null||Object.keys(extension.limits).length;
+    let warning=localStorage.getItem(snapshotIssueKey)??snapshotWarning;
+    if(!warning&&hasData){
+      if(!copies.length)warning='Локальных копий пока нет. Сохраните резервный файл.';
+      else{const latest=readBackup(JSON.stringify(copies[0].backup));if(!sameData(latest.history,entries)||!sameData(latest.extra,extension))warning='Последняя локальная копия не содержит текущих данных. Сохраните резервный файл.';}
+    }
+    alert.textContent=warning;alert.hidden=!warning;
     const offered=Number(localStorage.getItem(backupOfferedKey)||0);
-    byId('backup-reminder').hidden=!(entries.length||extension.fuel.length||extension.repair!==null)||Date.now()-offered<7*86400000;
-  }catch(error){status.textContent='Не удалось прочитать локальные копии: '+error.message;button.disabled=true;}
+    byId('backup-reminder').hidden=!hasData||Date.now()-offered<7*86400000;
+  }catch(error){alert.textContent='Не удалось прочитать локальные копии: '+error.message+' Сохраните резервный файл.';alert.hidden=false;button.disabled=remove.disabled=true;}
 }
+byId('delete-snapshot').addEventListener('click',async()=>{
+  const id=byId('snapshot-select').value;
+  if(!id||!confirm('Удалить выбранную локальную копию? Текущая история, ремонт и заправки останутся в браузере.'))return;
+  try{await lockedHistory(()=>{const copies=readSnapshots();if(copies.some(item=>item.id===id))localStorage.setItem(snapshotKey,JSON.stringify(copies.filter(item=>item.id!==id)));});renderSnapshots();}
+  catch(error){setSnapshotWarning('Не удалось удалить локальную копию: '+error.message);}
+});
 byId('restore-snapshot').addEventListener('click',async()=>{
   const id=byId('snapshot-select').value;
-  if(!id||!confirm('Заменить текущую историю, топливо, лимиты и ремонт выбранной локальной копией? Текущее состояние будет сохранено отдельно.'))return;
+  if(!id||!confirm('Перед восстановлением закройте все другие вкладки калькулятора. Заменить текущую историю, топливо, лимиты и ремонт выбранной локальной копией? Текущее состояние будет сохранено отдельно.'))return;
   let committed=false;
   try{
     await lockedHistory(()=>{committed=restoreLocalSnapshot(id);});
