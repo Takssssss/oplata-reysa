@@ -8,7 +8,7 @@ const fuel=(id,date,method,ml,amount=null)=>({id:'fuel:'+id,date,method,ml,amoun
 const duty={id:'duty:2026-12-15',date:'2026-12-15',kind:'duty',net:'174000',district:'',route:''};
 a.ctx.trips=[trip('a','2026-12-15','320000','278400','41600'),duty,trip('b','2026-12-16','320000','278400','41600')];
 a.ctx.fuels=[fuel('a','2026-12-15','hole','12500','100000'),fuel('b','2026-12-16','hole','10000','50000'),fuel('c','2026-12-15','main','30250'),fuel('d','2026-12-15','main','20125'),fuel('e','2026-12-15','personal','15000','150000')];
-assert.deepEqual(a.value('periodReport(trips,fuels,"2026-12-01","2026-12-16")'),{gross:'520000',tax:'54600',deduction:'100000',net:'365400',estimated:null,excess:'0'});
+assert.deepEqual(a.value('periodReport(trips,fuels,"2026-12-01","2026-12-16")'),{gross:'520000',tax:'54600',deduction:'100000',repair:'0',net:'365400',estimated:null,excess:'0'});
 assert.equal(a.value('periodReport(trips,fuels,"2026-12-16","2027-01-01").net'),'234900');
 assert.equal(a.value('periodReport(trips,[],"2026-12-01","2026-12-16").net'),'452400');
 assert.equal(a.value('periodReport([],fuels,"2026-12-01","2026-12-16").excess'),'100000');
@@ -32,7 +32,7 @@ a.ctx.penny=[trip('p1','2026-12-15','4','3','1'),trip('p2','2026-12-15','4','3',
 console.log('PASS finances and fuel: rates, two periods, tax, mixed history, precision, limits, moves, dedup and full backup');
 
 a.ctx.historical=[trip('legacy-gross','2026-12-15','10000','8800','1200')];
-assert.deepEqual(a.value('periodReport(historical,[],"2026-12-01","2026-12-16")'),{gross:'10000',tax:'1200',deduction:'0',net:'8800',estimated:null,excess:'0',reference:{net:'8700',tax:'1300'}});
+assert.deepEqual(a.value('periodReport(historical,[],"2026-12-01","2026-12-16")'),{gross:'10000',tax:'1200',deduction:'0',repair:'0',net:'8800',estimated:null,excess:'0',reference:{net:'8700',tax:'1300'}});
 a.ctx.red=[fuel('historical-red','2026-12-15','hole','1000','1000')];
 assert.equal(a.value('periodReport(historical,red,"2026-12-01","2026-12-16").net'),'7830');
 assert.equal(a.value('periodReport(historical,red,"2026-12-01","2026-12-16").savedBeforeDeduction'),'8800');

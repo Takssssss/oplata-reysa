@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict';
+import {harness,row,key,ext,journal} from './harness.mjs';
+const a=harness();a.ctx.trip=row('a');a.run('writeState([trip],prepareStorage().extra)');
+assert.equal(a.value('readSnapshots().length'),1);const first=a.value('readSnapshots()[0].id');
+a.run('writeState(getHistory(),readExtension())');assert.equal(a.value('readSnapshots().length'),1);
+a.run('writeHistory([])');assert.equal(a.value('readSnapshots().length'),3);assert.equal(a.value('readSnapshots()[1].kind'),'before');assert.equal(a.value('readSnapshots()[1].backup.entries[0].id'),'a');
+a.ctx.first=first;a.run('restoreLocalSnapshot(first)');assert.equal(a.value('getHistory()[0].id'),'a');assert.equal(a.value('readSnapshots()[1].kind'),'before');const retained=a.value('readSnapshots().length');assert.equal(a.run('restoreLocalSnapshot(first)'),false);assert.equal(a.value('readSnapshots().length'),retained);
+const original=a.map.get(key);const extra=a.map.get(ext);a.fail('oplata-reysa.snapshots.v1');assert.throws(()=>a.run('writeHistory([])'),/страховочн/i);assert.equal(a.map.get(key),original);assert.equal(a.map.get(ext),extra);assert.equal(a.map.has(journal),false);
+a.ctx.next=row('next');a.run('writeHistory([...getHistory(),next])');assert.equal(a.value('getHistory().length'),2);assert.ok(a.value('snapshotWarning').includes('копия'));a.fail(null);
+a.run('localStorage.removeItem(snapshotKey)');for(let i=0;i<20;i++){a.ctx.day=i; a.run('recordSnapshot(getHistory(),readExtension(),"after",new Date(2026,0,1+day,12))');}
+assert.equal(a.value('readSnapshots().length'),10);assert.equal(a.value('new Set(readSnapshots().map(s=>s.day)).size'),10);
+for(let i=0;i<15;i++)a.run('recordSnapshot(getHistory(),readExtension(),"after",new Date(2026,0,20,13))');
+assert.equal(a.value('readSnapshots().length'),16);assert.equal(a.value('new Set(readSnapshots().map(s=>s.day)).size'),7);
+const corrupt=a.value('readSnapshots()');corrupt[0].backup.entries=[{invalid:true}];a.ctx.corrupt=corrupt;a.run('localStorage.setItem(snapshotKey,JSON.stringify(corrupt))');const before=a.map.get(key);const corruptId=corrupt[0].id;a.ctx.corruptId=corruptId;assert.throws(()=>a.run('restoreLocalSnapshot(corruptId)'));assert.equal(a.map.get(key),before);
+console.log('PASS snapshots: event and safety copies, no-op, restore, quota, retention, validation');
+const stamp=a.value('backupName(new Date(2026,0,2,3,4,5,6))');assert.equal(stamp,'reysy-2026-01-02_03-04-05-006.json');
+assert.ok(a.value('readExtension().restoreToken'));const restoredToken=a.value('readExtension().restoreToken');
+assert.equal(a.value('readBackup(serializeBackup(getHistory())).extra.restoreToken'),restoredToken);
+console.log('PASS manual filename and restore generation persisted');
+const crash=harness();crash.ctx.trip=row('crash');crash.run('writeState([trip],prepareStorage().extra)');crash.fail(ext);assert.throws(()=>crash.run('const state=prepareStorage();setRepairBalance(state.extra,"730000",null);writeState(state.history,state.extra)'));assert.ok(crash.map.has(journal));crash.fail(null);crash.run('prepareStorage()');assert.equal(crash.value('readExtension().repair.balance'),'730000');assert.equal(crash.value('readSnapshots()[0].backup.extension.repair.balance'),'730000');assert.equal(crash.map.has(journal),false);
+console.log('PASS interrupted repair transaction recovered and snapshotted');
