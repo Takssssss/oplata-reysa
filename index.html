@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Z9mrrGb5y2dZP0cpR+a5cJgYX5HiQd72M37c5G330Jw='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#103b77"><title>Калькулятор оплаты рейса 1.4</title>
+<html lang="ru"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-aHeFPcPL9oPAq2S7Pwnqzpks/lZePGf0NZpBSvd3i+Q='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#103b77"><title>Калькулятор оплаты рейса 1.4</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#eaf0f3;color:#122739;font:1rem system-ui,sans-serif}main{max-width:34rem;margin:auto;padding:1.5rem 1rem 2rem}h1{font-size:clamp(1.7rem,6vw,2.4rem);line-height:1.1;margin:.25rem 0 1.25rem}form{background:white;border-radius:1.25rem;padding:1rem;display:grid;gap:1rem;box-shadow:0 6px 24px #12273913}.row{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}.row label{min-width:0}label{display:grid;gap:.35rem;font-weight:650}input,select,button{font:inherit;width:100%;min-height:3rem;border-radius:.65rem}input,select{border:1px solid #8b9ca8;padding:.55rem .65rem;background:#fff;color:inherit}select{appearance:none;padding-right:1.6rem;background:linear-gradient(45deg,transparent 50%,#425765 50%) right .82rem center/5px 5px no-repeat,linear-gradient(135deg,#425765 50%,transparent 50%) right .52rem center/5px 5px no-repeat}button{border:0;background:#087657;color:white;font-weight:750;cursor:pointer}section{margin-top:1rem;background:#122739;color:white;border-radius:1.25rem;padding:1rem 1.15rem}output{display:block;font-size:clamp(1.8rem,8vw,2.6rem);font-weight:750;overflow-wrap:anywhere}dl{margin:.75rem 0 0}dl div{display:flex;justify-content:space-between;gap:.75rem;padding:.4rem 0;border-top:1px solid #ffffff36}dd{margin:0;text-align:right}small{font-size:.875rem;color:#425765;font-weight:400}[hidden]{display:none}
 
@@ -61,7 +61,7 @@ small{color:#405672}
 .snapshot-panel{margin:.75rem 0;padding:.65rem;background:var(--ice);border-radius:.65rem;font-size:.875rem}.snapshot-panel summary{cursor:pointer;font-weight:700;color:var(--navy)}.snapshot-panel button{margin:.6rem 0}.snapshot-panel select{min-width:0}.privacy-note{font-size:.8rem;line-height:1.45;color:#405672}.backup button{padding:.5rem;overflow-wrap:anywhere}
 </style></head><body><main>
 <header class="masthead"><p class="plant">Пискарёвский молочный завод</p><h1>Калькулятор<br>оплаты рейса</h1></header>
-<form id="trip"><div class="row"><label>Район<select id="district"><option value="5">Московский</option><option value="4f">Фрунзенский</option><option value="1">Сборный</option><option value="pushkin">Пушкин</option><option value="kirov">Кировский</option></select></label><label>Маршрут<select id="route"></select></label></div>
+<form id="trip"><div class="row"><label>Район<select id="district"><option value="5">Московский</option><option value="4f">Фрунзенский</option><option value="1">Сборный</option><option value="pushkin">Пушкин</option><option value="kirov">Кировский</option><option value="vsevolozhsk">Всеволожск</option><option value="center">Центральный</option><option value="vyborgsky">Выборгский</option><option value="kalininsky">Калининский</option></select></label><label>Маршрут<select id="route"></select></label></div>
 <label>Ставка, ₽ за тонну<input id="rate" inputmode="decimal" required maxlength="20" placeholder="Введите ставку"></label>
 <div class="row"><label>Вес груза, кг<input id="weight-kg" inputmode="decimal" required maxlength="20" placeholder="2703,017" aria-describedby="weight-hint"></label><label>Количество точек<input id="stops" inputmode="numeric" required maxlength="12" placeholder="Например, 8"></label></div>
 <label>Дата рейса<input id="trip-date" type="date" required></label><small id="weight-hint">Укажите вес в килограммах. После точки или запятой можно ввести до 3 цифр.</small><label class="duty-control"><input id="duty" type="checkbox">Звонок</label><small>Оплата за точку — 115 ₽</small><small id="draft-status" role="status" hidden></small><button>Рассчитать</button></form>
@@ -101,7 +101,7 @@ const route = byId('route');
 const fields = ['rate','weight-kg','stops'].map(byId);
 const dutyInput = byId('duty');
 const rateInput = byId('rate');
-const districtRates = new Map([['5','2234'],['kirov','2340'],['pushkin','2340'],['1','2050']]);
+const districtRates = new Map([['5','2234'],['kirov','2340'],['pushkin','2340'],['1','2050'],['vsevolozhsk','2038'],['center','2044'],['vyborgsky','1992'],['kalininsky','1992']]);
 let automaticRate = false;
 let tripDraftId=null;
 let calculationRequest=0;
@@ -125,7 +125,11 @@ const driverRoutes = new Map([
   ['5',['Канцыбер','Веселов','Карцев','Краснов','Бирюлин']],
   ['pushkin',['Джафаров']],
   ['kirov',['Воронов','Топков']],
-  ['1',['Гусаков']]
+  ['1',['Гусаков']],
+  ['vsevolozhsk',['Петров']],
+  ['center',['Анишин']],
+  ['vyborgsky',['Едошин']],
+  ['kalininsky',['Мишин']]
 ]);
 function updateRoutes() {
   const count = district.value === '1' ? 1 : 4;
